@@ -111,6 +111,10 @@ ul.list{list-style:none;margin:10px 0 0;padding:0}ul.list li{display:flex;justif
  <div><label for="s_dep">เงินมัดจำ</label><input id="s_dep" inputmode="decimal"></div><div><label for="s_fee">ค่าธรรมเนียม Grab %</label><input id="s_fee" inputmode="decimal"></div>
  <div><label for="s_kp">ค่าไฟเฉลี่ย บาท/หน่วย</label><input id="s_kp" inputmode="decimal"></div><div><label for="s_tg">เป้ารายได้รวม/วัน</label><input id="s_tg" inputmode="decimal"></div></div>
  <div class="btns"><button id="saves">บันทึกการตั้งค่า</button></div><p class="mute" id="smsg"></p></div>
+ <div class="card" id="synccard"><h2>ซิงก์ทุกเครื่อง</h2><p class="mute" id="syncstat"></p>
+ <p class="mute">เชื่อมกับ Google Sheets ของคุณ ข้อมูลที่บันทึกในเครื่องหนึ่งจะขึ้นในทุกเครื่องที่เชื่อมไว้ (และในเวอร์ชัน Apps Script) บันทึกตอนไม่มีเน็ตได้ แอปจะส่งให้เองเมื่อมีเน็ต วิธีง่ายสุด: เปิด "ลิงก์ตั้งค่า" ที่ได้รับในแต่ละเครื่อง</p>
+ <div class="g2"><div><label for="s_url">ลิงก์ API</label><input id="s_url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></div><div><label for="s_tok">รหัสเชื่อมต่อ</label><input id="s_tok" type="password" autocomplete="off"></div></div>
+ <div class="btns"><button id="sconn">เชื่อมต่อ</button><button id="snow" class="alt">ซิงก์ตอนนี้</button></div><button id="soff" class="del">ยกเลิกการเชื่อมต่อในเครื่องนี้</button></div>
  <div class="card"><h2>สำรองข้อมูล</h2><p class="mute">ข้อมูลเก็บในมือถือเครื่องนี้เท่านั้น ถ้าลบแอป ล้างข้อมูลเบราว์เซอร์ หรือเปลี่ยนเครื่อง ข้อมูลจะหาย ควรสำรองเป็นไฟล์ทุกสัปดาห์ (ไฟล์สำรองไม่รวมรูปหลักฐาน)</p>
  <div class="btns"><button id="bkdl">ดาวน์โหลดไฟล์สำรอง</button><button id="csvdl" class="alt">ส่งออก CSV (เปิดใน Sheets/Excel)</button></div>
  <label for="bkup">กู้คืนจากไฟล์สำรอง (.json)</label><input type="file" id="bkup" accept="application/json,.json"><p class="mute" id="bkmsg"></p><p class="mute" id="usage"></p></div>
@@ -151,23 +155,60 @@ function photoUsed_(id){return DB.entries.some(function(e){return String(e.ph||'
 var API={
  getData:function(m){var days={};Object.keys(DB.days).forEach(function(d){if(d.slice(0,7)===m)days[d]=DB.days[d]});
   return{month:m,s:DB.s,hasKey:!!DB.key,entries:DB.entries.filter(function(e){return e.d.slice(0,7)===m}),days:days,url:''}},
- addEntries:function(l,m){(l||[]).forEach(function(x){if(num(x.a)>0&&/^\d{4}-\d{2}-\d{2}$/.test(String(x.d)))DB.entries.push({id:uid_(),d:String(x.d),t:String(x.t||''),k:String(x.k),ty:String(x.ty||''),a:num(x.a),kwh:num(x.kwh),n:String(x.n||'').slice(0,60),src:String(x.src||'พิมพ์เอง'),ph:String(x.ph||''),at:new Date().toISOString()})});
+ addEntries:function(l,m){(l||[]).forEach(function(x){if(num(x.a)>0&&/^\d{4}-\d{2}-\d{2}$/.test(String(x.d))){var e={id:uid_(),d:String(x.d),t:String(x.t||''),k:String(x.k),ty:String(x.ty||''),a:num(x.a),kwh:num(x.kwh),n:String(x.n||'').slice(0,60),src:String(x.src||'พิมพ์เอง'),ph:String(x.ph||''),at:new Date().toISOString()};DB.entries.push(e);mark('entries',e.id)}});
   persist_();return API.getData(m)},
- deleteEntry:function(id,m){var e=DB.entries.filter(function(x){return x.id===id})[0];DB.entries=DB.entries.filter(function(x){return x.id!==id});persist_();
-  var p=e?String(e.ph||'').split(',').filter(String):[];return Promise.all(p.filter(function(x){return!photoUsed_(x)}).map(idbDel)).then(function(){return API.getData(m)})},
+ deleteEntry:function(id,m){var e=DB.entries.filter(function(x){return x.id===id})[0];DB.entries=DB.entries.filter(function(x){return x.id!==id});if(DB.q)delete DB.q.entries[id];mark('del',id);
+  var p=e?String(e.ph||'').split(',').filter(String):[];p=p.filter(function(x){return!photoUsed_(x)});p.forEach(function(x){if(DB.q)delete DB.q.phUp[x];mark('phDel',x)});persist_();return Promise.all(p.map(idbDel)).then(function(){return API.getData(m)})},
  saveDay:function(d,o,m){var old=DB.days[d]||{},ph=String(old.ph||'').split(',').concat(String(o.addPh||'').split(',')).filter(String).join(',');
-  DB.days[d]={o1:o.o1===''?'':String(num(o.o1)),o2:o.o2===''?'':String(num(o.o2)),off:!!o.off,note:String(o.note||''),rent:o.rent===''||o.rent==null||isNaN(Number(o.rent))?'':String(Number(o.rent)),ph:ph};persist_();return API.getData(m)},
+  DB.days[d]={o1:o.o1===''?'':String(num(o.o1)),o2:o.o2===''?'':String(num(o.o2)),off:!!o.off,note:String(o.note||''),rent:o.rent===''||o.rent==null||isNaN(Number(o.rent))?'':String(Number(o.rent)),ph:ph};mark('days',d);persist_();return API.getData(m)},
  saveSettings:function(o,m){var s=DB.s;['rent','dep','fee','kp','kmk','target'].forEach(function(k){if(o[k]!==undefined)s[k]=num(o[k])});if(o.start!==undefined)s.start=String(o.start);if(o.model)s.model=String(o.model).trim();if(o.chk)s.chk=o.chk;
+  if(['rent','dep','fee','kp','kmk','target','start','chk'].some(function(k){return o[k]!==undefined})||o.model)mark('s');
   if(o.key)DB.key=String(o.key).trim();if(o.clearKey)delete DB.key;persist_();return API.getData(m)},
- uploadPhotos:function(imgs){return Promise.all((imgs||[]).map(function(img){var id='ph'+uid_();return idbPut(id,img.data).then(function(){return id})}))},
- deletePhoto:function(id,m){DB.entries.forEach(function(e){e.ph=String(e.ph||'').split(',').filter(function(x){return x&&x!==id}).join(',')});
-  Object.keys(DB.days).forEach(function(d){DB.days[d].ph=String(DB.days[d].ph||'').split(',').filter(function(x){return x&&x!==id}).join(',')});persist_();return idbDel(id).then(function(){return API.getData(m)})},
+ uploadPhotos:function(imgs){return Promise.all((imgs||[]).map(function(img){var id='ph'+uid_();return idbPut(id,img.data).then(function(){mark('phUp',id);persist_();return id})}))},
+ deletePhoto:function(id,m){DB.entries.forEach(function(e){var v=String(e.ph||'').split(',').filter(function(x){return x&&x!==id}).join(',');if(v!==String(e.ph||'')){e.ph=v;mark('entries',e.id)}});
+  Object.keys(DB.days).forEach(function(d){var v=String(DB.days[d].ph||'').split(',').filter(function(x){return x&&x!==id}).join(',');if(v!==String(DB.days[d].ph||'')){DB.days[d].ph=v;mark('days',d)}});if(DB.q)delete DB.q.phUp[id];mark('phDel',id);persist_();return idbDel(id).then(function(){return API.getData(m)})},
  readImages:function(imgs,td,hint){hint=hint||'auto';if(DB.key)return gemini_(imgs,DB.key,DB.s.model||'gemini-2.5-flash',td,hint);
   var items=[],warnings=[];return imgs.reduce(function(pr,img,i){return pr.then(function(){return ocr_(img,i,imgs.length)}).then(function(text){var r=parseText(text,td,hint);r.items.forEach(function(x){x.img=i+1});items=items.concat(r.items);r.warnings.forEach(function(w){warnings.push('รูปที่ '+(i+1)+': '+w)})})},Promise.resolve())
   .then(function(){return{items:items,warnings:warnings,mode:'ตัวอ่านในเครื่อง',hint:hint}})}
 };
+// ---- ซิงก์ทุกเครื่อง: เก็บในเครื่องก่อน แล้วส่งขึ้น Google Sheets เมื่อมีเน็ต
+var SK='grabbook.sync',SC=null;try{SC=JSON.parse(localStorage.getItem(SK)||'null')}catch(e){SC=null}
+function qq(){if(!DB.q)DB.q={n:0,entries:{},del:{},days:{},s:0,phUp:{},phDel:{}};return DB.q}
+function mark(kind,key){if(!SC)return;var q=qq();q.n++;if(kind==='s')q.s=q.n;else q[kind][key]=q.n}
+function pendingCount(){var q=DB.q;if(!q)return 0;return Object.keys(q.entries).length+Object.keys(q.del).length+Object.keys(q.days).length+(q.s?1:0)+Object.keys(q.phUp).length+Object.keys(q.phDel).length}
+function remote(fn,args){return fetch(SC.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:SC.token,fn:fn,args:args||[]})})
+ .then(function(r){if(!r.ok)throw new Error('เซิร์ฟเวอร์ตอบกลับ '+r.status);return r.json()}).then(function(j){if(!j.ok)throw new Error(j.error||'ซิงก์ไม่สำเร็จ');return j.data})}
+var syncing=null,syncT=null,lastSync=0;
+function syncLater(){if(!SC)return;clearTimeout(syncT);syncT=setTimeout(syncNow,1500);syncStat()}
+function syncStat(msg){if(!$('syncstat'))return;var p=pendingCount();$('syncstat').textContent=msg||(!SC?'ยังไม่ได้เชื่อมต่อ ข้อมูลอยู่ในเครื่องนี้เท่านั้น':(p?'รอส่งขึ้น Sheets '+p+' รายการ'+(navigator.onLine?'':' (ไม่มีเน็ต จะส่งให้เองเมื่อมีเน็ต)'):'ข้อมูลตรงกับ Google Sheets แล้ว'+(lastSync?' · ซิงก์ล่าสุด '+new Date(lastSync).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}):'')))}
+function syncNow(){if(!SC)return Promise.resolve();if(syncing)return syncing;if(!navigator.onLine){syncStat();return Promise.resolve()}
+ $('sync').textContent='กำลังซิงก์…';var q=qq();
+ syncing=Object.keys(q.phUp).reduce(function(pr,id){var st=q.phUp[id];return pr.then(function(){return idbGet(id)}).then(function(d){return d?remote('putPhoto',[id,d]):null}).then(function(){if(q.phUp[id]===st)delete q.phUp[id]})},Promise.resolve())
+ .then(function(){var sent={e:Object.assign({},q.entries),x:Object.assign({},q.del),d:Object.assign({},q.days),s:q.s,p:Object.assign({},q.phDel)};
+  var ch={entries:DB.entries.filter(function(e){return sent.e[e.id]}),del:Object.keys(sent.x),days:{},s:sent.s?DB.s:null,phDel:Object.keys(sent.p)};
+  Object.keys(sent.d).forEach(function(d){if(DB.days[d])ch.days[d]=DB.days[d]});
+  return remote('sync',[ch]).then(function(res){
+   ['e','x','d','p'].forEach(function(k){var tgt=q[{e:'entries',x:'del',d:'days',p:'phDel'}[k]];Object.keys(sent[k]).forEach(function(id){if(tgt[id]===sent[k][id])delete tgt[id]})});
+   if(q.s===sent.s)q.s=0;
+   var keep=DB.entries.filter(function(e){return q.entries[e.id]}),ids={};keep.forEach(function(e){ids[e.id]=1});
+   DB.entries=res.entries.filter(function(e){return!ids[e.id]&&!q.del[e.id]}).concat(keep);
+   var days=res.days||{};Object.keys(q.days).forEach(function(d){if(DB.days[d])days[d]=DB.days[d]});DB.days=days;
+   if(!q.s){if(res.s)DB.s=Object.assign({},DB.s,res.s);else mark('s')}
+   lastSync=Date.now();persist_()})})
+ .then(function(){syncing=null;$('sync').textContent='ซิงก์แล้ว ✓';syncStat();refresh_();if(pendingCount())syncLater()},
+  function(e){syncing=null;$('sync').textContent='ยังไม่ได้ซิงก์';syncStat('ซิงก์ไม่สำเร็จ: '+(e&&e.message||e)+' · ข้อมูลยังอยู่ในเครื่อง จะลองใหม่อัตโนมัติ')});
+ return syncing}
+function refresh_(){API.getData&&Promise.resolve(API.getData(D.month)).then(function(r){setData(JSON.parse(JSON.stringify(r)))})}
+function connect(url,token){url=String(url||'').trim();token=String(token||'').trim();if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)||!token){syncStat('ลิงก์หรือรหัสเชื่อมต่อไม่ถูกต้อง');return Promise.resolve()}
+ SC={url:url,token:token};syncStat('กำลังทดสอบการเชื่อมต่อ…');
+ return remote('ping').then(function(){try{localStorage.setItem(SK,JSON.stringify(SC))}catch(e){}var q=qq();
+  DB.entries.forEach(function(e){mark('entries',e.id)});Object.keys(DB.days).forEach(function(d){mark('days',d)});persist_();
+  return idbDo('readonly',function(st){return st.getAllKeys()}).then(function(keys){(keys||[]).forEach(function(k){mark('phUp',k)});persist_()}).catch(function(){})})
+ .then(function(){$('s_url').value='';$('s_tok').value='';return syncNow()}).catch(function(e){SC=null;syncStat('เชื่อมต่อไม่สำเร็จ: '+(e&&e.message||e))})}
+function photoGet(id){return idbGet(id).then(function(d){if(d||!SC)return d;return remote('getPhoto',[id]).then(function(d2){if(d2)idbPut(id,d2).catch(function(){});return d2})})}
+var MUT={addEntries:1,deleteEntry:1,saveDay:1,saveSettings:1,uploadPhotos:1,deletePhoto:1};
 function call(fn){var args=[].slice.call(arguments,1);busy++;$('sync').textContent=fn==='readImages'?'กำลังอ่านรูป…':'กำลังบันทึก…';
- return Promise.resolve().then(function(){return API[fn].apply(null,args)}).then(function(r){busy--;$('sync').textContent=busy?'กำลังทำงาน…':'บันทึกในเครื่องแล้ว ✓';return JSON.parse(JSON.stringify(r))},
+ return Promise.resolve().then(function(){return API[fn].apply(null,args)}).then(function(r){busy--;$('sync').textContent=busy?'กำลังทำงาน…':(SC?'บันทึกแล้ว รอซิงก์':'บันทึกในเครื่องแล้ว ✓');if(SC&&MUT[fn])syncLater();return JSON.parse(JSON.stringify(r))},
   function(e){busy--;$('sync').textContent='ผิดพลาด';throw e})}
 // ---- ตัวอ่านรูปในเครื่อง (Tesseract ภาษาไทย+อังกฤษ) โหลดครั้งแรกแล้วเก็บไว้ใช้ออฟไลน์
 var TESS='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',twP=null;
@@ -441,7 +482,7 @@ function applyDay(k,btn){var p=P[k],i=+btn.dataset.i,x=p.found[i],v=num(pq(k,'.r
  .catch(function(e){btn.disabled=false;pq(k,'.pstat').textContent='บันทึกไม่สำเร็จ: '+(e&&e.message||e)})}
 document.addEventListener('click',function(e){var t=e.target,pb=t.closest&&t.closest('.pb'),k=pb&&pb.dataset.kind;
  if(t.tagName==='IMG'&&t.dataset.k){lb(t.src);return}
- if(t.classList.contains('viewph')){idbGet(t.dataset.ph).then(function(d){if(d)lb('data:image/jpeg;base64,'+d);else t.textContent='ไม่พบรูป'});return}
+ if(t.classList.contains('viewph')){t.textContent='กำลังโหลดรูป…';photoGet(t.dataset.ph).then(function(d){t.textContent='ดูรูป';return d}).then(function(d){if(d)lb('data:image/jpeg;base64,'+d);else t.textContent='ไม่พบรูป'});return}
  if(t.classList.contains('delph')){if(t.dataset.arm!=='1'){t.dataset.arm='1';t.textContent='กดอีกครั้งเพื่อลบรูป';return}t.disabled=true;call('deletePhoto',t.dataset.ph,D.month).then(setData);return}
  if(!k)return;
  if(t.classList.contains('x')){var p=P[k],i=+t.dataset.i;URL.revokeObjectURL(p.urls[i]);p.files.splice(i,1);p.urls.splice(i,1);resetRead(k);thumbs(k);pq(k,'.pstat').textContent=p.files.length?'ลบรูปแล้ว เหลือ '+p.files.length+' รูป':'ลบรูปแล้ว';return}
@@ -458,8 +499,8 @@ $('csvdl').addEventListener('click',function(){var TN={trip:'งาน',charge:'
  var days=[['วันที่','ไมล์เริ่ม','ไมล์จบ','หยุดวิ่ง','ค่าเช่าวันนี้','บันทึก']].concat(Object.keys(DB.days).sort().map(function(d){var x=DB.days[d];return[d,x.o1,x.o2,x.off?'ใช่':'',x.rent,x.note]}));
  dl('สมุดขับGrab-รายการ-'+today()+'.csv','\ufeff'+rows.map(function(r){return r.map(q).join(',')}).join('\n')+'\n\n'+days.map(function(r){return r.map(q).join(',')}).join('\n'),'text/csv');$('bkmsg').textContent='ส่งออก CSV แล้ว'});
 $('bkup').addEventListener('change',function(){var f=this.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){try{var o=JSON.parse(rd.result);if(o.app!=='grabbook'||!Array.isArray(o.entries))throw 0;
-  var ids={};DB.entries.forEach(function(e){ids[e.id]=1});var add=o.entries.filter(function(e){return e&&!ids[e.id]});DB.entries=DB.entries.concat(add);
-  Object.keys(o.days||{}).forEach(function(d){if(!DB.days[d])DB.days[d]=o.days[d]});if(o.s&&!DB.entries.length)DB.s=Object.assign(DB.s,o.s);persist_();load(D.month);$('bkmsg').textContent='กู้คืนแล้ว เพิ่ม '+add.length+' รายการ (รายการที่มีอยู่แล้วจะไม่ซ้ำ)'}
+  var ids={};DB.entries.forEach(function(e){ids[e.id]=1});var add=o.entries.filter(function(e){return e&&!ids[e.id]});DB.entries=DB.entries.concat(add);add.forEach(function(e){mark('entries',e.id)});
+  Object.keys(o.days||{}).forEach(function(d){if(!DB.days[d]){DB.days[d]=o.days[d];mark('days',d)}});syncLater();if(o.s&&!DB.entries.length)DB.s=Object.assign(DB.s,o.s);persist_();load(D.month);$('bkmsg').textContent='กู้คืนแล้ว เพิ่ม '+add.length+' รายการ (รายการที่มีอยู่แล้วจะไม่ซ้ำ)'}
  catch(e){$('bkmsg').textContent='ไฟล์นี้ไม่ใช่ไฟล์สำรองของสมุดขับ Grab'}};rd.readAsText(f);this.value=''});
 function usage(){if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(function(e){$('usage').textContent='ใช้พื้นที่ในเครื่องประมาณ '+(e.usage/1048576).toFixed(1)+' MB'}).catch(function(){})}
 var dp=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;$('instbtn').hidden=false});
@@ -467,10 +508,18 @@ $('instbtn').addEventListener('click',function(){if(!dp)return;dp.prompt();dp.us
 window.addEventListener('appinstalled',function(){$('instbtn').hidden=true});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
+$('sconn').addEventListener('click',function(){connect($('s_url').value,$('s_tok').value)});
+$('snow').addEventListener('click',function(){syncNow()});
+$('soff').addEventListener('click',function(){var b=this;if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='กดอีกครั้งเพื่อยกเลิก (ข้อมูลในเครื่องยังอยู่)';return}b.dataset.arm='';b.textContent='ยกเลิกการเชื่อมต่อในเครื่องนี้';try{localStorage.removeItem(SK)}catch(e){}SC=null;DB.q=null;persist_();syncStat()});
+window.addEventListener('online',function(){syncNow()});window.addEventListener('offline',function(){syncStat()});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&Date.now()-lastSync>15000)syncNow()});
+setInterval(function(){if(!document.hidden)syncNow()},60000);
 // ---- แท็บ
 function show(v){[].forEach.call(document.querySelectorAll('section'),function(s){s.classList.toggle('on',s.id===v)});[].forEach.call(document.querySelectorAll('nav a'),function(a){a.classList.toggle('on',a.dataset.v===v)})}
 $('nav').addEventListener('click',function(e){var a=e.target.closest('a');if(a)show(a.dataset.v)});
-$('day').value=day;show('today');all();load(day.slice(0,7));usage();setInterval(function(){if(day===today())$('hint').textContent='ตอนนี้: '+hint()},60000);
+$('day').value=day;show('today');all();load(day.slice(0,7));usage();syncStat();
+(function(){var h=location.hash;if(h.indexOf('#sync=')!==0)return;try{var o=JSON.parse(atob(h.slice(6).replace(/-/g,'+').replace(/_/g,'/')));history.replaceState(null,'',location.pathname);show('setup');connect(o.u,o.t)}catch(e){syncStat('ลิงก์ตั้งค่าไม่ถูกต้อง')}})();
+if(SC)syncNow();setInterval(function(){if(day===today())$('hint').textContent='ตอนนี้: '+hint()},60000);
 })();
 </script>
 </body>
