@@ -241,7 +241,7 @@ function amountNear_(L, re) {
   return 0;
 }
 function parseText(txt, today, hint) {
-  var T = String(txt || '').replace(/\r/g, '');
+  var T = String(txt || '').replace(/\r/g, '').replace(/\u0e4d\u0e32/g, '\u0e33').replace(/[\u200b\u00a0]/g, ' ');
   var L = T.split('\n').map(function (s) { return s.trim(); }).filter(String);
   var date = findDate_(T, today), items = [], warnings = [];
   var firstTime = (T.match(/\b([01]?\d|2[0-3])[:.]([0-5]\d)\b/) || [])[0];
