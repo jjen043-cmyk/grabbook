@@ -46,6 +46,8 @@ ul.list{list-style:none;margin:10px 0 0;padding:0}ul.list li{display:flex;justif
 #ocr{border:2px solid var(--yel)}.thumbs{display:flex;gap:10px;overflow-x:auto;margin-top:10px;padding-top:8px}
 .pb{background:var(--bg);border:1.5px dashed var(--line);border-radius:12px;padding:10px;margin:4px 0 10px}.pbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .pbtn{display:flex;align-items:center;justify-content:center;min-height:44px;margin:0;border-radius:10px;background:#151515;color:var(--yel);font:600 16px Kanit,sans-serif;cursor:pointer}.pbtn.alt{background:var(--yel2);color:var(--ink)}.pbtn input{display:none}
+.pz{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-height:84px;margin:0;padding:12px;border:0;border-radius:10px;background:transparent;color:var(--ink);cursor:pointer;text-align:center}.pz b{font:600 18px Kanit,sans-serif}.pz small{font-size:13px;color:var(--mute);font-weight:400}.pz:hover,.pb.drag .pz{background:var(--yel2)}.pb.has .pz{min-height:48px;flex-direction:row;gap:8px}.pb.has .pz small{display:none}.pmenu{margin-top:8px}.pmenu[hidden]{display:none}.pb.busy .pz{opacity:.5;pointer-events:none}.pbar2{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.pbar2 button{min-height:38px;padding:6px 12px;font-size:15px;margin:0}
+.wd{display:grid;grid-template-columns:44px minmax(0,1fr) 44px auto;align-items:center;gap:6px;width:100%;max-width:460px}.wd label{grid-column:1/-1;margin:0;font:600 15px Kanit,sans-serif;color:#151515}.wd input{width:100%;max-width:none!important}.wd button[hidden]{display:none}.wd button{min-height:40px;padding:4px 12px;margin:0;background:#151515;color:var(--yel)}.wd button.alt{background:#fff;color:#151515}.notice{background:#151515;color:var(--yel);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:15px}.notice[hidden]{display:none}
 .th{position:relative;flex:none}.th img{width:72px;height:96px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:zoom-in;display:block}.th span{position:absolute;left:4px;bottom:4px;background:#151515;color:#fff;font-size:12px;border-radius:6px;padding:0 5px}
 .th .x{position:absolute;top:-8px;right:-8px;width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;background:var(--led);color:#fff;font-size:18px;line-height:1}
 .bigs{display:flex;gap:10px;overflow-x:auto;margin:10px 0}.bigs figure{margin:0;flex:none;width:min(100%,320px)}.bigs img{width:100%;max-height:60vh;object-fit:contain;background:#000;border-radius:10px;cursor:zoom-in;display:block}.bigs figcaption{font-size:13px;color:var(--mute);margin-top:4px}
@@ -60,15 +62,15 @@ ul.list{list-style:none;margin:10px 0 0;padding:0}ul.list li{display:flex;justif
 </head>
 <body>
 <header class="top"><div class="row"><h1>สมุดขับ Grab</h1><span class="sync" id="sync">กำลังโหลด…</span></div>
-<div class="row" style="margin-top:8px"><input type="date" id="day" style="max-width:200px;background:#fff;color:#151515"><span id="dayname" style="font-weight:600"></span><button id="instbtn" class="alt" hidden>ติดตั้งแอป</button></div></header>
+<div class="row" style="margin-top:8px"><div class="wd"><label for="day">วันที่ทำงาน</label><button id="dprev" class="alt" aria-label="วันก่อนหน้า">◀</button><input type="date" id="day" style="background:#fff;color:#151515;margin:0"><button id="dnext" class="alt" aria-label="วันถัดไป">▶</button><button id="dtoday">วันนี้</button></div><span id="dayname" style="font-weight:600"></span><button id="instbtn" class="alt" hidden>ติดตั้งแอป</button></div><div class="notice" id="dnote" hidden></div></header>
 <nav id="nav"><a data-v="today">วันนี้</a><a data-v="month">เดือนนี้</a><a data-v="plan">แผนขับ</a><a data-v="calc">คำนวณ</a><a data-v="setup">ตั้งค่า</a></nav>
 <main>
 <section id="today">
- <div class="meter"><div class="lab">กำไรสุทธิวันนี้ (หักค่าเช่า ค่าชาร์จ ค่าใช้จ่ายแล้ว)</div><div class="big" id="net">0</div>
+ <div class="meter"><div class="lab">กำไรสุทธิ<span class="dl">วันนี้</span> (หักค่าเช่า ค่าชาร์จ ค่าใช้จ่ายแล้ว)</div><div class="big" id="net">0</div>
   <div class="bar"><i id="pbar"></i></div><div class="lab" id="ptext" style="margin-top:6px"></div>
-  <div class="mgrid"><div><span>รายได้รวม</span><b id="mg">0</b></div><div><span>จำนวนงาน</span><b id="mt">0</b></div><div><span>ค่าชาร์จ</span><b id="mc">0</b></div><div><span>ค่าเช่าวันนี้</span><b id="mr">0</b></div></div>
+  <div class="mgrid"><div><span>รายได้รวม</span><b id="mg">0</b></div><div><span>จำนวนงาน</span><b id="mt">0</b></div><div><span>ค่าชาร์จ</span><b id="mc">0</b></div><div><span>ค่าเช่า<span class="dl">วันนี้</span></span><b id="mr">0</b></div></div>
   <div class="hint" id="hint"></div></div>
- <div class="card" id="ocr"><h2>อ่านจากรูป (ทุกประเภทในครั้งเดียว)</h2><p class="mute" id="omsg"></p><p class="mute">ใช้เมื่อมีหลายอย่างปนกัน ถ้ารู้ประเภทแล้ว ใช้ปุ่มถ่ายรูปในแต่ละกล่องด้านล่างจะแม่นกว่า</p><div class="pb" data-kind="auto"></div></div>
+ <div class="card" id="ocr"><h2>อ่านจากรูป (ทุกประเภทในครั้งเดียว)</h2><p class="mute" id="omsg"></p><p class="mute">ใช้เมื่อมีหลายอย่างปนกัน ถ้ารู้ประเภทแล้ว ใช้ช่องรูปในแต่ละกล่องด้านล่างจะแม่นกว่า รายการที่ไม่มีวันที่ในรูปจะลงเป็นวันที่ทำงานที่เลือกไว้ด้านบน</p><div class="pb" data-kind="auto"></div></div>
  <div class="card"><h2>บันทึกงาน</h2><div class="pb" data-kind="trip"></div><label for="amt">ยอดที่ได้รับ (บาท) รวมค่าเรียก + ทิป</label><input id="amt" inputmode="decimal" placeholder="เช่น 350">
   <div class="btns"><button data-t="air_out">สนามบิน → เมือง</button><button data-t="air_in">เมือง → สนามบิน</button><button data-t="city" class="alt">งานในเมือง</button><button data-t="hail" class="alt">โบกข้างทาง</button></div>
   <ul class="list" id="trips"></ul></div>
@@ -76,10 +78,10 @@ ul.list{list-style:none;margin:10px 0 0;padding:0}ul.list li{display:flex;justif
   <p class="mute" style="margin:6px 0 0">เว้นช่องเงินว่างไว้ แอปจะคิดจากหน่วย × ค่าไฟในตั้งค่า</p><div class="btns"><button id="addc">บันทึกการชาร์จ</button></div><ul class="list" id="charges"></ul></div>
  <div class="card"><h2>ค่าใช้จ่ายอื่น</h2><div class="pb" data-kind="expense"></div><div class="g2"><div><label for="ename">รายการ</label><input id="ename" placeholder="ทางด่วน ข้าว ล้างรถ"></div><div><label for="eamt">บาท</label><input id="eamt" inputmode="decimal"></div></div>
   <div class="btns"><button id="adde" class="alt">บันทึกค่าใช้จ่าย</button></div><ul class="list" id="exps"></ul></div>
- <div class="card" id="rentcard"><h2>ค่าเช่าวันนี้</h2><div class="pb" data-kind="rent"></div><div class="g2"><div><label for="drent">ค่าเช่า (บาท) แก้เฉพาะวันนี้</label><input id="drent" inputmode="decimal"></div><div><label>&nbsp;</label><button id="rentdef" class="alt" style="width:100%">ใช้ค่าตั้งต้น</button></div></div>
-  <p class="mute" id="rentnote"></p><div class="btns"><button id="rentsave">บันทึกค่าเช่าวันนี้</button></div></div>
+ <div class="card" id="rentcard"><h2>ค่าเช่า<span class="dl">วันนี้</span></h2><div class="pb" data-kind="rent"></div><div class="g2"><div><label for="drent">ค่าเช่า (บาท) แก้เฉพาะ<span class="dl">วันนี้</span></label><input id="drent" inputmode="decimal"></div><div><label>&nbsp;</label><button id="rentdef" class="alt" style="width:100%">ใช้ค่าตั้งต้น</button></div></div>
+  <p class="mute" id="rentnote"></p><div class="btns"><button id="rentsave">บันทึกค่าเช่า<span class="dl">วันนี้</span></button></div></div>
  <div class="card"><h2>เลขไมล์และสถานะวัน</h2><div class="pb" data-kind="odo"></div><div class="g2"><div><label for="o1">ไมล์เริ่ม</label><input id="o1" inputmode="numeric"></div><div><label for="o2">ไมล์จบ</label><input id="o2" inputmode="numeric"></div></div>
-  <p class="mute" id="kmtext"></p><p class="mute ph" id="dayph"></p><label class="tog" style="color:var(--ink)"><input type="checkbox" id="off"> วันนี้หยุดวิ่ง (ค่าเช่ายังถูกหัก)</label>
+  <p class="mute" id="kmtext"></p><p class="mute ph" id="dayph"></p><label class="tog" style="color:var(--ink)"><input type="checkbox" id="off"> หยุดวิ่ง<span class="dl">วันนี้</span> (ค่าเช่ายังถูกหัก)</label>
   <label for="note">บันทึกช่วยจำ</label><textarea id="note" rows="2" placeholder="จุดที่งานดี ปัญหาที่เจอ"></textarea><div class="btns"><button id="saved" class="alt">บันทึกไมล์และหมายเหตุ</button></div></div>
 </section>
 <section id="month">
@@ -107,7 +109,7 @@ ul.list{list-style:none;margin:10px 0 0;padding:0}ul.list li{display:flex;justif
 </section>
 <section id="setup">
  <div class="card"><h2>สัญญาเช่าและต้นทุน</h2><div class="g2">
- <div><label for="s_rent">ค่าเช่าตั้งต้น/วัน (แก้รายวันได้ในแท็บวันนี้)</label><input id="s_rent" inputmode="decimal"></div><div><label for="s_start">วันเริ่มสัญญา (เริ่มหักค่าเช่า)</label><input id="s_start" type="date"></div>
+ <div><label for="s_rent">ค่าเช่าตั้งต้น/วัน (แก้รายวันได้ในแท็บวันนี้)</label><input id="s_rent" inputmode="decimal"></div><div><label for="s_start">วันเริ่มขับ / วันรับรถ (เริ่มคิดค่าเช่า)</label><input id="s_start" type="date"></div>
  <div><label for="s_dep">เงินมัดจำ</label><input id="s_dep" inputmode="decimal"></div><div><label for="s_fee">ค่าธรรมเนียม Grab %</label><input id="s_fee" inputmode="decimal"></div>
  <div><label for="s_kp">ค่าไฟเฉลี่ย บาท/หน่วย</label><input id="s_kp" inputmode="decimal"></div><div><label for="s_tg">เป้ารายได้รวม/วัน</label><input id="s_tg" inputmode="decimal"></div></div>
  <div class="btns"><button id="saves">บันทึกการตั้งค่า</button></div><p class="mute" id="smsg"></p></div>
@@ -137,7 +139,7 @@ function now(){var d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())
 function fmt(n){return Math.round(n).toLocaleString('th-TH')}
 function num(v){var x=parseFloat(String(v==null?'':v).replace(/,/g,''));return isFinite(x)?x:0}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-var day=today(),D={s:{rent:900,fee:0,kp:7.3,kmk:5,target:2500,chk:{}},entries:[],days:{},month:day.slice(0,7)},found=[],busy=0;
+var day=(function(){try{var v=sessionStorage.getItem('grabbook.day');return/^\d{4}-\d{2}-\d{2}$/.test(v||'')?v:today()}catch(e){return today()}})(),D={s:{rent:900,fee:0,kp:7.3,kmk:5,target:2500,chk:{}},entries:[],days:{},month:day.slice(0,7)},found=[],busy=0;
 // ---- เก็บข้อมูลในเครื่อง (ไม่ต้องล็อกอิน): ข้อมูลใน localStorage, รูปหลักฐานใน IndexedDB
 var LS='grabbook.v1';
 function load_(){var v=null;try{v=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){v=null}v=v||{};v.entries=v.entries||[];v.days=v.days||{};
@@ -366,7 +368,8 @@ function parseText(txt, today, hint) {
 function setData(r){D=r;S=r.s;all()}
 var S=D.s;
 function load(m){return call('getData',m).then(setData).catch(function(e){$('sync').textContent='โหลดไม่สำเร็จ: '+(e&&e.message||e)})}
-function rentOn(d){return !S.start||d>=S.start}
+function firstDay(){var f='';D.entries.forEach(function(e){if(e.d&&(!f||e.d<f))f=e.d});Object.keys(D.days).forEach(function(d){if(!f||d<f)f=d});return f}
+function rentOn(d){if(S.start)return d>=S.start;var f=firstDay();return !!f&&d>=f}
 function rentSet(d){var r=D.days[d];return !!(r&&r.rent!==''&&r.rent!=null)}
 function rentFor(d,auto){return rentSet(d)?num(D.days[d].rent):(auto?num(S.rent):0)}
 function ofDay(d){return D.entries.filter(function(e){return e.d===d})}
@@ -381,13 +384,17 @@ function list(el,arr,lab){el.innerHTML=arr.map(function(t){return'<li><span clas
 function renderToday(){var x=dayCalc(day),r=D.days[day]||{o1:'',o2:'',off:false,note:''};
  $('net').textContent=fmt(x.net);$('net').className='big'+(x.net>=0?' pos':'');$('mg').textContent=fmt(x.g);$('mt').textContent=x.n;$('mc').textContent=fmt(x.c);$('mr').textContent=fmt(x.rent);
  var tg=num(S.target)||1;$('pbar').style.width=Math.min(100,x.g/tg*100)+'%';$('ptext').textContent=x.g>=tg?'ถึงเป้ารายได้ '+fmt(tg)+' บาทแล้ว':'อีก '+fmt(tg-x.g)+' บาทถึงเป้า '+fmt(tg)+' บาท';
- $('hint').textContent=day===today()?'ตอนนี้: '+hint():'กำลังดูข้อมูลวันที่ '+day;
+ $('hint').textContent=day===today()?'ตอนนี้: '+hint():'กำลังบันทึกของวันที่ '+new Date(day+'T12:00:00').toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  list($('trips'),x.tr,function(t){return(t.t||'')+'  '+(TT[t.ty]||t.ty)+(t.src==='รูป'?' (จากรูป)':'')});list($('charges'),x.ch,function(t){return(t.t||'')+'  '+(t.kwh||0)+' kWh'});list($('exps'),x.ex,function(t){return t.n});
  $('drent').value=rentSet(day)?D.days[day].rent:'';$('drent').placeholder=fmt(rentOn(day)?num(S.rent):0);$('rentnote').textContent=rentSet(day)?'วันนี้ใช้ค่าเช่าที่แก้ไว้ '+fmt(x.rent)+' บาท (ค่าตั้งต้น '+fmt(S.rent)+' บาท)':'วันนี้ใช้ค่าตั้งต้น '+fmt(x.rent)+' บาท แก้ตัวเลขแล้วกดบันทึก ถ้าวันนี้ได้ส่วนลดหรือไม่ถูกคิดค่าเช่า ให้ใส่ 0';
  $('dayph').innerHTML=r.ph?'รูปหลักฐานของวันนี้:'+phLinks(r.ph):'';
  $('o1').value=r.o1||'';$('o2').value=r.o2||'';$('off').checked=!!r.off;$('note').value=r.note||'';
  var km=num(r.o2)-num(r.o1);$('kmtext').textContent=km>0?'วิ่ง '+fmt(km)+' กม. ค่าไฟ '+(x.c/km).toFixed(2)+' บาท/กม. รายได้ '+(x.g/km).toFixed(1)+' บาท/กม.':'';
- $('dayname').textContent=new Date(day+'T12:00:00').toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long'})}
+ $('dayname').textContent=new Date(day+'T12:00:00').toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long'});
+ var lab=day===today()?'วันนี้':'วันที่ '+new Date(day+'T12:00:00').toLocaleDateString('th-TH',{day:'numeric',month:'short'});[].forEach.call(document.querySelectorAll('.dl'),function(e){e.textContent=lab});
+ $('dtoday').hidden=day===today();var sd=S.start,fd=function(d){return new Date(d+'T12:00:00').toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'})},n=$('dnote');
+ n.textContent=!sd?'ยังไม่ได้ตั้ง "วันเริ่มขับ" (แท็บตั้งค่า) ตอนนี้แอปเริ่มคิดค่าเช่าจากวันแรกที่มีการบันทึก ใส่วันรับรถไว้จะแม่นกว่า':(day<sd?'วันที่เลือกอยู่ก่อนวันเริ่มขับ ('+fd(sd)+') จึงไม่คิดค่าเช่า':'');
+ n.hidden=!n.textContent}
 function renderMonth(){var y=+day.slice(0,4),mo=+day.slice(5,7),last=new Date(y,mo,0).getDate(),t=today(),ym=day.slice(0,7);
  var end=t.slice(0,7)===ym?+t.slice(8):(ym<t.slice(0,7)?last:0);
  var ds=D.entries.map(function(e){return e.d}).concat(Object.keys(D.days)).sort(),first=ds[0];
@@ -421,7 +428,10 @@ $('saved').addEventListener('click',function(){saveDayNow()});
 $('rentsave').addEventListener('click',function(){var v=$('drent').value.trim();saveDayNow(v===''?'':num(v))});
 $('rentdef').addEventListener('click',function(){$('drent').value='';saveDayNow('')});
 $('off').addEventListener('change',function(){$('saved').click()});
-$('day').addEventListener('change',function(){day=$('day').value||today();if(day.slice(0,7)!==D.month)load(day.slice(0,7));else all()});
+function setDay(d){if(!okDate(d))d=today();day=d;$('day').value=d;try{sessionStorage.setItem('grabbook.day',d)}catch(e){}if(day.slice(0,7)!==D.month)load(day.slice(0,7));else all()}
+function shiftDay(n){var t=new Date(day+'T12:00:00');t.setDate(t.getDate()+n);setDay(t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate()))}
+$('day').addEventListener('change',function(){setDay($('day').value)});
+$('dprev').addEventListener('click',function(){shiftDay(-1)});$('dnext').addEventListener('click',function(){shiftDay(1)});$('dtoday').addEventListener('click',function(){setDay(today())});
 ['c_g','c_km','c_d','c_md','c_fee','c_p','f_km','f_j','f_s','f_b'].forEach(function(id){$(id).addEventListener('input',renderCalc)});
 $('chk').addEventListener('change',function(e){var i=e.target.dataset.c;if(i==null)return;var c=Object.assign({},S.chk);c[i]=e.target.checked;call('saveSettings',{chk:c},D.month).then(setData)});
 $('saves').addEventListener('click',function(){call('saveSettings',{rent:$('s_rent').value,start:$('s_start').value,dep:$('s_dep').value,fee:$('s_fee').value,kp:$('s_kp').value||7.3,target:$('s_tg').value||2500},D.month).then(function(r){setData(r);$('smsg').textContent='บันทึกแล้ว'})});
@@ -433,23 +443,28 @@ function shrink(f){return new Promise(function(res,rej){var img=new Image(),u=UR
  img.onerror=function(){rej(new Error('เปิดรูปไม่ได้'))};img.src=u})}
 var P={},LISTK={auto:1,trip:1,charge:1,expense:1};
 [].forEach.call(document.querySelectorAll('.pb'),function(el){var k=el.dataset.kind;P[k]={el:el,files:[],urls:[],imgs:null,found:[]};
- el.innerHTML='<div class="pbtns"><label class="pbtn">ถ่ายรูป<input type="file" accept="image/*" capture="environment" class="pin"></label><label class="pbtn alt">เลือกรูป<input type="file" accept="image/*" multiple class="pin"></label></div>'
- +'<div class="thumbs"></div><div class="btns"><button class="pread" disabled>อ่านจากรูป</button><button class="pclr alt" hidden>ลบรูปทั้งหมด</button></div><p class="mute pstat"></p><div class="prev"></div>'});
+ el.innerHTML='<button type="button" class="pz"><b>📷 ถ่ายรูป / เลือกรูป</b><small>แตะช่องนี้ แล้วแอปจะอ่านตัวเลขจากรูปให้อัตโนมัติ (บนคอมลากรูปมาวางได้)</small></button>'
+ +'<div class="pbtns pmenu" hidden><label class="pbtn">กล้อง<input type="file" accept="image/*" capture="environment" class="pin"></label><label class="pbtn alt">คลังรูป / ไฟล์<input type="file" accept="image/*" multiple class="pin"></label></div>'
+ +'<div class="thumbs"></div><div class="pbar2"><button class="pread alt" hidden>อ่านใหม่</button><button class="pclr alt" hidden>ลบรูปทั้งหมด</button></div><p class="mute pstat"></p><div class="prev"></div>';
+ el.addEventListener('dragover',function(e){e.preventDefault();el.classList.add('drag')});el.addEventListener('dragleave',function(){el.classList.remove('drag')});
+ el.addEventListener('drop',function(e){e.preventDefault();el.classList.remove('drag');var f=[].filter.call(e.dataTransfer.files||[],function(f){return/^image\//.test(f.type)});if(f.length)addFiles(k,f)})});
+document.addEventListener('paste',function(e){var f=[].filter.call((e.clipboardData&&e.clipboardData.files)||[],function(f){return/^image\//.test(f.type)});if(!f.length)return;var vis=[].filter.call(document.querySelectorAll('.pb'),function(el){return el.offsetParent});if(vis.length)addFiles(vis[0].dataset.kind,f)});
 function pq(k,s){return P[k].el.querySelector(s)}
 function thumbs(k){var p=P[k];pq(k,'.thumbs').innerHTML=p.urls.map(function(u,i){return'<div class="th"><img src="'+u+'" data-k="'+k+'" alt="รูปที่ '+(i+1)+'"><button class="x" data-k="'+k+'" data-i="'+i+'" aria-label="ลบรูปที่ '+(i+1)+'">×</button><span>'+(i+1)+'</span></div>'}).join('');
- pq(k,'.pread').disabled=!p.files.length;pq(k,'.pclr').hidden=!p.files.length}
+ pq(k,'.pclr').hidden=!p.files.length;pq(k,'.pread').hidden=!p.files.length||!!p.found.length||P[k].el.classList.contains('busy');P[k].el.classList.toggle('has',!!p.files.length);pq(k,'.pz b').textContent=p.files.length?'＋ เพิ่มรูป':'📷 ถ่ายรูป / เลือกรูป'}
 function resetRead(k){var p=P[k];p.imgs=null;p.found=[];pq(k,'.prev').innerHTML=''}
 function addFiles(k,fl){var p=P[k],skip=0;[].forEach.call(fl,function(f){if(p.files.length>=5){skip++;return}p.files.push(f);p.urls.push(URL.createObjectURL(f))});resetRead(k);thumbs(k);
- pq(k,'.pstat').textContent=skip?'เลือกได้ครั้งละไม่เกิน 5 รูป ข้ามไป '+skip+' รูป':(p.files.length?'แตะรูปเพื่อดูขยาย กด × เพื่อลบรูปที่ไม่ต้องการ':'')}
-function clearP(k){var p=P[k];p.urls.forEach(function(u){URL.revokeObjectURL(u)});p.files=[];p.urls=[];resetRead(k);thumbs(k)}
+ pq(k,'.pmenu').hidden=true;pq(k,'.pstat').textContent=skip?'เลือกได้ครั้งละไม่เกิน 5 รูป ข้ามไป '+skip+' รูป':'';
+ clearTimeout(p.tm);if(p.files.length)p.tm=setTimeout(function(){readP(k)},400)}
+function clearP(k){var p=P[k];p.gen=(p.gen||0)+1;clearTimeout(p.tm);p.urls.forEach(function(u){URL.revokeObjectURL(u)});p.files=[];p.urls=[];resetRead(k);thumbs(k)}
 function lb(src){$('lbimg').src=src;$('lbimg').classList.remove('z');$('lb').hidden=false}
 $('lbx').addEventListener('click',function(){$('lb').hidden=true;$('lbimg').src=''});
 $('lbimg').addEventListener('click',function(){this.classList.toggle('z')});
 document.addEventListener('change',function(e){var t=e.target;if(!t.classList.contains('pin'))return;addFiles(t.closest('.pb').dataset.kind,t.files);t.value=''});
-function readP(k){var p=P[k];if(!p.files.length)return;var b=pq(k,'.pread');b.disabled=true;pq(k,'.pstat').textContent='กำลังอ่าน '+p.files.length+' รูป… (ประมาณ 10–40 วินาที)';
- Promise.all(p.files.map(shrink)).then(function(imgs){p.imgs=imgs;return call('readImages',imgs,today(),k)}).then(function(r){p.found=(r.items||[]).filter(function(x){return num(x.amount)>0});
+function readP(k){var p=P[k];if(!p.files.length)return;if(p.el.classList.contains('busy')){p.again=1;return}var files=p.files.slice(),gen=p.gen=(p.gen||0)+1;p.el.classList.add('busy');thumbs(k);pq(k,'.pstat').textContent='กำลังอ่าน '+files.length+' รูป… (ประมาณ 10–40 วินาที) แตะรูปเพื่อดูขยาย กด × เพื่อลบรูปที่ไม่ต้องการ';
+ Promise.all(files.map(shrink)).then(function(imgs){p.imgs=imgs;return call('readImages',imgs,day,k)}).then(function(r){if(gen!==p.gen||files.length!==p.files.length||files.some(function(f,i){return f!==p.files[i]})){p.again=1;return}p.found=(r.items||[]).filter(function(x){return num(x.amount)>0});
   pq(k,'.pstat').textContent=(p.found.length?'พบ '+p.found.length+' รายการ เทียบตัวเลขกับรูปด้านล่างก่อนบันทึก':'ไม่พบข้อมูลที่อ่านได้ ลองถ่ายใหม่ให้ชัด หรือพิมพ์เอง')+' (อ่านด้วย '+r.mode+')'+(r.warnings&&r.warnings.length?' | ข้อสังเกต: '+r.warnings.join(' / '):'');review(k)})
- .catch(function(e){pq(k,'.pstat').textContent='อ่านไม่สำเร็จ: '+(e&&e.message||e)}).then(function(){b.disabled=!p.files.length})}
+ .catch(function(e){pq(k,'.pstat').textContent='อ่านไม่สำเร็จ: '+(e&&e.message||e)+' กด "อ่านใหม่" หรือพิมพ์ตัวเลขเอง'}).then(function(){p.el.classList.remove('busy');thumbs(k);if(p.again){p.again=0;if(p.files.length){resetRead(k);readP(k)}}})}
 function okDate(s){return /^\d{4}-\d{2}-\d{2}$/.test(s||'')}
 function kindOf(x,k){if(x.kind==='trip'||(k==='trip'&&['charge','expense','summary'].indexOf(x.kind)<0))return'trip:'+(TT[x.trip_type]?x.trip_type:'city');
  if(x.kind==='charge'||x.kind==='expense'||x.kind==='summary')return x.kind;if(x.kind==='odometer'||x.kind==='rent')return'summary';return k==='charge'||k==='expense'?k:'expense'}
@@ -485,10 +500,11 @@ document.addEventListener('click',function(e){var t=e.target,pb=t.closest&&t.clo
  if(t.classList.contains('viewph')){t.textContent='กำลังโหลดรูป…';photoGet(t.dataset.ph).then(function(d){t.textContent='ดูรูป';return d}).then(function(d){if(d)lb('data:image/jpeg;base64,'+d);else t.textContent='ไม่พบรูป'});return}
  if(t.classList.contains('delph')){if(t.dataset.arm!=='1'){t.dataset.arm='1';t.textContent='กดอีกครั้งเพื่อลบรูป';return}t.disabled=true;call('deletePhoto',t.dataset.ph,D.month).then(setData);return}
  if(!k)return;
- if(t.classList.contains('x')){var p=P[k],i=+t.dataset.i;URL.revokeObjectURL(p.urls[i]);p.files.splice(i,1);p.urls.splice(i,1);resetRead(k);thumbs(k);pq(k,'.pstat').textContent=p.files.length?'ลบรูปแล้ว เหลือ '+p.files.length+' รูป':'ลบรูปแล้ว';return}
+ var z=t.closest&&t.closest('.pz');if(z){var mn=pq(k,'.pmenu');mn.hidden=!mn.hidden;return}
+ if(t.classList.contains('x')){var p=P[k],i=+t.dataset.i;URL.revokeObjectURL(p.urls[i]);p.files.splice(i,1);p.urls.splice(i,1);resetRead(k);thumbs(k);pq(k,'.pstat').textContent=p.files.length?'ลบรูปแล้ว เหลือ '+p.files.length+' รูป กำลังอ่านใหม่…':'ลบรูปแล้ว';clearTimeout(p.tm);if(p.files.length)p.tm=setTimeout(function(){readP(k)},400);return}
  if(t.classList.contains('pclr')){clearP(k);pq(k,'.pstat').textContent='ลบรูปที่เลือกทั้งหมดแล้ว';return}
- if(t.classList.contains('pcancel')){resetRead(k);pq(k,'.pstat').textContent='ยกเลิกผลการอ่านแล้ว รูปยังอยู่ อ่านใหม่หรือลบรูปได้';return}
- if(t.classList.contains('pread')){readP(k);return}
+ if(t.classList.contains('pcancel')){resetRead(k);thumbs(k);pq(k,'.pstat').textContent='ยกเลิกผลการอ่านแล้ว รูปยังอยู่ กด "อ่านใหม่" หรือ "ลบรูปทั้งหมด" ได้';return}
+ if(t.classList.contains('pread')){resetRead(k);readP(k);return}
  if(t.classList.contains('psave')){saveList(k,t);return}
  if(t.classList.contains('pday')){applyDay(k,t);return}});
 // ---- สำรอง / กู้คืน / ส่งออก / ติดตั้ง
