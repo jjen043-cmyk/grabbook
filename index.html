@@ -232,6 +232,8 @@ var PROMPT='You read photos and screenshots taken by a Bangkok taxi driver who w
  'Rules:\n- trip = one completed job. amount = what the driver earned for it in THB (fare + booking fee + tip; if a net-to-driver figure is shown, use that). trip_type: "air_out" if pickup is Suvarnabhumi airport (สุวรรณภูมิ / BKK), "air_in" if the dropoff is that airport, otherwise "city".\n'+
  '- charge = one EV charging session: amount = THB paid, kwh = energy delivered.\n- expense = any other cost; name = a short Thai label such as ทางด่วน or ค่าอาหาร.\n'+
  '- Grab daily earnings summary (one day\'s total earnings after Grab\'s commission, often with a job count): return ONE item kind "trip", trip_type "grabday", amount = that day\'s net earnings, date = that day. Do not also list its individual jobs.\n'+
+ '- Grab trip detail page (รายละเอียดการให้บริการ): ONE trip, amount = ยอดรายได้สุทธิ / รายได้สุทธิของคุณ (driver net). Ignore ค่าโดยสาร, ค่าบริการที่แกร็บได้รับ and การชำระเงินคืน ค่าทางด่วน (a toll refund is neither income nor expense).\n'+
+ '- Passenger payment screen (การชำระเงินสำหรับ…, ยืนยันการชำระเงิน, ค่าโดยสารตายตัว): not the driver\'s income; return no items and a Thai warning.\n'+
  '- summary = a weekly or other total that is not a single job or a single day\'s Grab earnings; amount = the total, name = what it totals. Never split a summary into invented trips.\n'+
  '- Thai Buddhist years: subtract 543 (2569 = 2026). Thai short years like 69 mean 2569. If no date is visible use null.\n'+
  '- Never guess digits. Skip cancelled or zero jobs. Put anything unreadable or doubtful in warnings, written in Thai.\nToday is ';
@@ -310,6 +312,22 @@ function parseText(txt, today, hint) {
     if (cx >= 0) { var c1 = T.slice(cx).match(/(\d{1,2}[.,]\d)\s*k\s*W/i); if (c1) ec = Number(c1[1].replace(',', '.')); }
     if (ev.length) items.push({ kind: 'energy', date: ed, amount: ev[0], cum: ec || (ev.length > 1 ? ev[ev.length - 1] : null), km: ekm || null, name: 'รายงานการใช้ไฟ BYD' });
     else warnings.push('อ่านตัวเลข kWh/100km ในรายงานไม่ออก ลองแคปหน้าจอใหม่ หรือพิมพ์เอง');
+    return { items: items, warnings: warnings };
+  }
+  // หน้าที่ผู้โดยสารจ่าย (ยืนยันการชำระเงิน) ไม่ใช่รายได้คนขับ
+  if (hint !== 'odo' && hint !== 'charge' && /การชำระเงินสำหรับ|ยืนยันการชำระเงิน|ไม่ต้องเก็บเงินสด|ค่าโดยสารตายตัว|ค่าธรรมเนียมการใช้แอป/i.test(T) && !/รายได้สุทธิ|หักรายได้ของคนขับ/i.test(T)) {
+    warnings.push('รูปนี้คือยอดที่ผู้โดยสารจ่าย ไม่ใช่รายได้ของคุณ ใช้หน้า "รายละเอียดการให้บริการ" (ยอดรายได้สุทธิ) หรือหน้าสรุปรายได้รายวันแทน');
+    return { items: items, warnings: warnings };
+  }
+  // หน้ารายละเอียดการให้บริการของ Grab: ใช้ยอดรายได้สุทธิ ไม่นับค่าทางด่วนที่ได้คืน
+  if (hint !== 'odo' && hint !== 'charge' && /ยอดรายได้สุทธิ|รายได้สุทธิของคุณ|หักรายได้ของคนขับ|รายละเอียดการให้บริการ/i.test(T)) {
+    var nt = amountNear_(L, /ยอดรายได้สุทธิ|รายได้สุทธิของคุณ/i) || amountNear_(L, /^total|หักรายได้ของคนขับ/i);
+    if (nt) {
+      var ty1 = 'city', pl = L.filter(function (l) { return /[ก-๙a-z]{3,}/i.test(l) && !nums_(l).some(function (n) { return n.cur; }); });
+      if (/ท่าอากาศยาน|สนามบิน|airport|ดอนเมือง/i.test(pl.slice(0, 4).join(' '))) ty1 = /ท่าอากาศยาน|สนามบิน|airport|ดอนเมือง/i.test(pl[0] || '') ? 'air_out' : 'air_in';
+      items.push({ kind: 'trip', date: date, time: firstTime, amount: nt, trip_type: ty1, name: 'รายได้สุทธิจาก Grab' });
+      if (/การชำระเงินคืน|ค่าทางด่วน/i.test(T)) warnings.push('ค่าทางด่วนที่ Grab คืนให้ ไม่นับเป็นรายได้ และไม่ต้องบันทึกค่าทางด่วนของงานนี้เป็นค่าใช้จ่าย');
+    } else warnings.push('หายอดรายได้สุทธิในรูปไม่เจอ');
     return { items: items, warnings: warnings };
   }
   if (hint === 'odo') {
