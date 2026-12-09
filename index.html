@@ -437,7 +437,7 @@ function renderMonth(){var y=+day.slice(0,4),mo=+day.slice(5,7),last=new Date(y,
  var ds=D.entries.map(function(e){return e.d}).concat(Object.keys(D.days)).sort(),first=ds[0];
  var G=0,C=0,E=0,F=0,R=0,RD=0,run=0,off=0,arr=[],mx=1;
  for(var i=1;i<=end;i++){var d=ym+'-'+pad(i),x=dayCalc(d),counted=rentSet(d)||(S.start?d>=S.start:(first&&d>=first));var rent=rentFor(d,counted),net=x.g-x.fee-x.c-x.e-rent;
-  G+=x.g;C+=x.c;E+=x.e;F+=x.fee;R+=rent;if(rent>0)RD++;if(x.tr.length)run++;else if(counted)off++;if(counted||x.has){arr.push([i,net]);mx=Math.max(mx,Math.abs(net))}}
+  G+=x.g;C+=x.c;E+=x.e;F+=x.fee;R+=rent;if(rent>0)RD++;if(x.tr.length)run++;else if(counted&&(S.start?d>=S.start:true)&&(rent>0||(D.days[d]&&D.days[d].off)))off++;if(counted||x.has){arr.push([i,net]);mx=Math.max(mx,Math.abs(net))}}
  var net=G-F-C-E-R;$('mnet').textContent=fmt(net);$('mnet').className='big'+(net>=0?' pos':'');
  $('mlabel').textContent='กำไรสุทธิ '+new Date(y,mo-1,1).toLocaleDateString('th-TH',{month:'long',year:'numeric'})+(end?' ถึงวันที่ '+end:'');
  $('k1').textContent=fmt(G);$('k2l').textContent='ค่าเช่า '+RD+' วัน';$('k2').textContent=fmt(R);$('k3').textContent=fmt(C);$('k4').textContent=run+' / '+off;
