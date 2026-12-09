@@ -68,11 +68,12 @@ ul.list{list-style:none;margin:10px 0 0;padding:0}ul.list li{display:flex;justif
 <section id="today">
  <div class="meter"><div class="lab">กำไรสุทธิ<span class="dl">วันนี้</span> (หักค่าเช่า ค่าชาร์จ ค่าใช้จ่ายแล้ว)</div><div class="big" id="net">0</div>
   <div class="bar"><i id="pbar"></i></div><div class="lab" id="ptext" style="margin-top:6px"></div>
-  <div class="mgrid"><div><span>รายได้รวม</span><b id="mg">0</b></div><div><span>จำนวนงาน</span><b id="mt">0</b></div><div><span>ค่าชาร์จ</span><b id="mc">0</b></div><div><span>ค่าเช่า<span class="dl">วันนี้</span></span><b id="mr">0</b></div></div>
+  <div class="mgrid"><div><span>รายได้</span><b id="mg">0</b></div><div><span>จำนวนงาน</span><b id="mt">0</b></div><div><span>ค่าชาร์จ</span><b id="mc">0</b></div><div><span>ค่าเช่า<span class="dl">วันนี้</span></span><b id="mr">0</b></div></div>
   <div class="hint" id="hint"></div></div>
+ <div class="card" id="offcard"><label class="tog" style="color:var(--ink);font-weight:700"><input type="checkbox" id="off"> หยุดขับ<span class="dl">วันนี้</span></label><p class="mute" id="offnote" style="margin:6px 0 0"></p></div>
  <div class="card" id="ocr"><h2>อ่านจากรูป (ทุกประเภทในครั้งเดียว)</h2><p class="mute" id="omsg"></p><p class="mute">ใช้เมื่อมีหลายอย่างปนกัน ถ้ารู้ประเภทแล้ว ใช้ช่องรูปในแต่ละกล่องด้านล่างจะแม่นกว่า รายการที่ไม่มีวันที่ในรูปจะลงเป็นวันที่ทำงานที่เลือกไว้ด้านบน</p><div class="pb" data-kind="auto"></div></div>
- <div class="card"><h2>บันทึกงาน</h2><div class="pb" data-kind="trip"></div><label for="amt">ยอดที่ได้รับ (บาท) รวมค่าเรียก + ทิป</label><input id="amt" inputmode="decimal" placeholder="เช่น 350">
-  <div class="btns"><button data-t="air_out">สนามบิน → เมือง</button><button data-t="air_in">เมือง → สนามบิน</button><button data-t="city" class="alt">งานในเมือง</button><button data-t="hail" class="alt">โบกข้างทาง</button></div>
+ <div class="card"><h2>บันทึกงาน</h2><div class="pb" data-kind="trip"></div><label for="amt">ยอดรายได้ (บาท) ที่ Grab หักค่าธรรมเนียมแล้ว</label><p class="mute" id="feeinfo" style="margin:0 0 6px"></p><input id="amt" inputmode="decimal" placeholder="เช่น 350">
+  <div class="btns"><button data-t="grabday">รายได้ทั้งวันจาก Grab</button></div><p class="mute" style="margin:8px 0 4px">หรือบันทึกแยกรายเที่ยว:</p><div class="btns"><button data-t="air_out" class="alt">สนามบิน → เมือง</button><button data-t="air_in" class="alt">เมือง → สนามบิน</button><button data-t="city" class="alt">งานในเมือง</button><button data-t="hail" class="alt">โบกข้างทาง</button><button data-t="line" class="alt">ลูกค้า LINE OA</button></div>
   <ul class="list" id="trips"></ul></div>
  <div class="card"><h2>ชาร์จไฟ</h2><div class="pb" data-kind="charge"></div><div class="g2"><div><label for="kwh">หน่วย (kWh)</label><input id="kwh" inputmode="decimal"></div><div><label for="kamt">จ่าย (บาท)</label><input id="kamt" inputmode="decimal"></div></div>
   <p class="mute" style="margin:6px 0 0">เว้นช่องเงินว่างไว้ แอปจะคิดจากหน่วย × ค่าไฟในตั้งค่า</p><div class="btns"><button id="addc">บันทึกการชาร์จ</button></div><ul class="list" id="charges"></ul></div>
@@ -82,12 +83,12 @@ ul.list{list-style:none;margin:10px 0 0;padding:0}ul.list li{display:flex;justif
   <p class="mute" id="rentnote"></p><div class="btns"><button id="rentsave">บันทึกค่าเช่า<span class="dl">วันนี้</span></button></div></div>
  <div class="card"><h2>เลขไมล์และการใช้ไฟ</h2><p class="mute" style="margin:0 0 6px">ถ่ายรูปเลขไมล์หน้าปัด หรือแคปหน้าจอ "รายงานอัตราสิ้นเปลืองพลังงานไฟฟ้า" ในแอป BYD ก็ได้ ไมล์เริ่มและอัตราใช้ไฟจะยกมาจากวันก่อนให้อัตโนมัติ ไม่ต้องกรอกซ้ำ</p><div class="pb" data-kind="odo"></div><div class="g2"><div><label for="o1">ไมล์เริ่ม</label><input id="o1" inputmode="numeric"></div><div><label for="o2">ไมล์จบ</label><input id="o2" inputmode="numeric"></div></div>
   <p class="mute" id="o1note"></p><div class="g2"><div><label for="en_r">อัตราใช้ไฟ (kWh/100 กม.)</label><input id="en_r" inputmode="decimal"></div><div><label for="en_c">เฉลี่ยสะสม (kWh/100 กม.)</label><input id="en_c" inputmode="decimal"></div></div><p class="mute" id="entext"></p>
-  <p class="mute" id="kmtext"></p><p class="mute ph" id="dayph"></p><label class="tog" style="color:var(--ink)"><input type="checkbox" id="off"> หยุดวิ่ง<span class="dl">วันนี้</span> (ค่าเช่ายังถูกหัก)</label>
+  <p class="mute" id="kmtext"></p><p class="mute ph" id="dayph"></p>
   <label for="note">บันทึกช่วยจำ</label><textarea id="note" rows="2" placeholder="จุดที่งานดี ปัญหาที่เจอ"></textarea><div class="btns"><button id="saved" class="alt">บันทึกไมล์ การใช้ไฟ และหมายเหตุ</button></div></div>
 </section>
 <section id="month">
  <div class="meter"><div class="lab" id="mlabel">กำไรสุทธิเดือนนี้</div><div class="big" id="mnet">0</div><div class="lab" id="mproj" style="margin-top:8px"></div></div>
- <div class="kpi"><div><span>รายได้รวม</span><b id="k1"></b></div><div><span id="k2l">ค่าเช่า</span><b id="k2"></b></div><div><span>ค่าชาร์จ</span><b id="k3"></b></div><div><span>วันที่วิ่ง / หยุด</span><b id="k4"></b></div><div><span>เฉลี่ยรายได้/วันที่วิ่ง</span><b id="k5"></b></div><div><span>เฉลี่ยกำไร/วันที่วิ่ง</span><b id="k6"></b></div></div>
+ <div class="kpi"><div><span>รายได้รวม</span><b id="k1"></b></div><div><span id="k2l">ค่าเช่า</span><b id="k2"></b></div><div><span>ค่าชาร์จ</span><b id="k3"></b></div><div><span>วันที่วิ่ง / หยุดขับ</span><b id="k4"></b></div><div><span>ค่าใช้จ่ายอื่น</span><b id="k7"></b></div><div><span>เฉลี่ยรายได้/วันที่วิ่ง</span><b id="k5"></b></div><div><span>เฉลี่ยกำไร/วันที่วิ่ง</span><b id="k6"></b></div></div>
  <div class="card" style="margin-top:14px"><h2>กำไรสุทธิรายวัน</h2><p class="mute">เขียว = กำไร แดง = ขาดทุน (วันหยุดจะแดงเพราะยังเสียค่าเช่า)</p><div class="days" id="days"></div></div>
 </section>
 <section id="plan">
@@ -96,29 +97,30 @@ ul.list{list-style:none;margin:10px 0 0;padding:0}ul.list li{display:flex;justif
  <li><span class="tm">11:30–13:00</span><span>พักกินข้าว + ชาร์จ DC ให้ถึง 80%</span></li><li><span class="tm">13:00–19:30</span><span><b>คลื่นบ่าย–เย็น</b> ขาเข้าหนาแน่น 13:00–17:00 และ 16:00–19:00 วนงานสนามบินเป็นหลัก</span></li>
  <li><span class="tm">19:30–20:30</span><span>งานสุดท้ายเลือกปลายทางฝั่งตะวันออก ไม่ขับรถเปล่ากลับบ้าน</span></li></ul></div>
  <div class="card"><h2>แบบ B: บ่าย + ดึก</h2><p>12:00–24:00 ใช้คลื่นดึก 21:00–24:00 รถไม่ติด แต่ขับคนเดียวกลางคืนเสี่ยงกว่า ทดลองแบบ A ก่อน แล้วเทียบตัวเลขในแท็บ "เดือนนี้"</p></div>
- <div class="card"><h2>กติกาประจำวัน</h2><ul><li>ค่าเช่าถูกหัก<b>ทุกวัน</b>รวมวันหยุด หยุดเดือนละ 4 วัน = เสีย 3,600 บาทโดยไม่มีรายได้</li><li><b>จุดคุ้มทุน</b> ประมาณ 1,430 บาท/วันที่วิ่ง</li><li>เป้า: รายได้รวม 2,500 บาท/วัน ≈ งานสนามบิน 5 เที่ยว + งานในเมือง 5–6 เที่ยว</li><li>ห้ามปฏิเสธผู้โดยสารที่โบกเรียก แต่งกายตามระเบียบรถสาธารณะ</li><li>เติมกระเป๋าเครดิต Grab ทุกเย็น ไม่ให้ยอดค้าง</li><li>ทุกวันอาทิตย์ดูแท็บ "เดือนนี้" ถ้ากำไรเฉลี่ยต่ำกว่า 700 บาท/วันที่วิ่ง ให้ปรับเวลาหรือโซน</li></ul></div>
+ <div class="card"><h2>กติกาประจำวัน</h2><ul id="rules"></ul></div>
  <div class="card chk" id="chk"></div>
 </section>
 <section id="calc">
  <div class="card"><h2>คำนวณกำไรต่อเดือน</h2><div class="res" id="cres">0</div><p class="mute" id="cdet"></p>
- <div class="g3"><div><label for="c_g">รายได้รวม/วันที่วิ่ง</label><input id="c_g" inputmode="decimal" value="2500"></div><div><label for="c_km">กม./วัน</label><input id="c_km" inputmode="decimal" value="270"></div><div><label for="c_d">วันที่วิ่ง/เดือน</label><input id="c_d" inputmode="numeric" value="26"></div>
+ <div class="g3"><div><label for="c_g">รายได้/วัน (หลัง Grab หัก)</label><input id="c_g" inputmode="decimal" value="3000"></div><div><label for="c_km">กม./วัน</label><input id="c_km" inputmode="decimal" value="270"></div><div><label for="c_d">วันที่วิ่ง/เดือน</label><input id="c_d" inputmode="numeric" value="30"></div>
  <div><label for="c_md">วันในเดือน (คิดค่าเช่า)</label><input id="c_md" inputmode="numeric" value="30"></div><div><label for="c_fee">ค่าธรรมเนียม Grab %</label><input id="c_fee" inputmode="decimal" value="0"></div><div><label for="c_p">ค่ากิน/ส่วนตัว ต่อวัน</label><input id="c_p" inputmode="decimal" value="120"></div></div></div>
- <div class="card"><h2>ประมาณค่ามิเตอร์</h2><div class="res" id="fres">0</div>
+ <div class="card"><h2>ประมาณค่ามิเตอร์</h2><div class="res" id="fres">0</div><p class="mute" id="fnet"></p>
  <div class="g3"><div><label for="f_km">ระยะทาง กม.</label><input id="f_km" inputmode="decimal" value="30"></div><div><label for="f_j">นาทีที่รถติด</label><input id="f_j" inputmode="numeric" value="15"></div><div><label for="f_s">ขนาดรถ</label><select id="f_s"><option value="35">รถเล็ก (เริ่ม 35)</option><option value="40">รถใหญ่ (เริ่ม 40)</option></select></div></div>
  <label class="tog" style="color:var(--ink)"><input type="checkbox" id="f_b" checked> รวมค่าเรียกผ่านแอป 20 บาท</label>
+ <label class="tog" style="color:var(--ink)"><input type="checkbox" id="f_a"> รับจากสนามบิน +50 บาท (Grab จ่าย)</label><p class="mute">Grab ไม่คิดค่ากระเป๋าเพิ่ม</p>
  <p class="mute">อัตรา: กม.แรกตามขนาดรถ, 2–10 กม. 6.5, 11–20 กม. 7, 21–40 กม. 8, 41–60 กม. 8.5, 61–80 กม. 9, 81 กม.ขึ้นไป 10.5 บาท/กม., รถติด (ช้ากว่า 6 กม./ชม.) 3 บาท/นาที</p></div>
 </section>
 <section id="setup">
  <div class="card"><h2>สัญญาเช่าและต้นทุน</h2><div class="g2">
  <div><label for="s_rent">ค่าเช่าตั้งต้น/วัน (แก้รายวันได้ในแท็บวันนี้)</label><input id="s_rent" inputmode="decimal"></div><div><label for="s_start">วันเริ่มขับ / วันรับรถ (เริ่มคิดค่าเช่า)</label><input id="s_start" type="date"></div>
- <div><label for="s_dep">เงินมัดจำ</label><input id="s_dep" inputmode="decimal"></div><div><label for="s_fee">ค่าธรรมเนียม Grab %</label><input id="s_fee" inputmode="decimal"></div>
- <div><label for="s_kp">ค่าไฟเฉลี่ย บาท/หน่วย</label><input id="s_kp" inputmode="decimal"></div><div><label for="s_tg">เป้ารายได้รวม/วัน</label><input id="s_tg" inputmode="decimal"></div></div>
+ <div><label for="s_dep">เงินมัดจำ</label><input id="s_dep" inputmode="decimal"></div><div><label for="s_fee">ค่าธรรมเนียม Grab % (0 = กรอกยอดหลังหักแล้ว)</label><input id="s_fee" inputmode="decimal"></div>
+ <div><label for="s_kp">ค่าไฟเฉลี่ย บาท/หน่วย</label><input id="s_kp" inputmode="decimal"></div><div><label for="s_tg">เป้ารายได้/วัน (ยอดหลัง Grab หัก)</label><input id="s_tg" inputmode="decimal"></div><div><label for="s_term">สัญญาเช่า (เดือน)</label><input id="s_term" inputmode="numeric"></div></div><p class="mute" id="ctext"></p>
  <div class="btns"><button id="saves">บันทึกการตั้งค่า</button></div><p class="mute" id="smsg"></p></div>
  <div class="card" id="synccard"><h2>ซิงก์ทุกเครื่อง</h2><p class="mute" id="syncstat"></p>
  <p class="mute">เชื่อมกับ Google Sheets ของคุณ ข้อมูลที่บันทึกในเครื่องหนึ่งจะขึ้นในทุกเครื่องที่เชื่อมไว้ (และในเวอร์ชัน Apps Script) บันทึกตอนไม่มีเน็ตได้ แอปจะส่งให้เองเมื่อมีเน็ต วิธีง่ายสุด: เปิด "ลิงก์ตั้งค่า" ที่ได้รับในแต่ละเครื่อง</p>
  <div class="g2"><div><label for="s_url">ลิงก์ API</label><input id="s_url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></div><div><label for="s_tok">รหัสเชื่อมต่อ</label><input id="s_tok" type="password" autocomplete="off"></div></div>
  <div class="btns"><button id="sconn">เชื่อมต่อ</button><button id="snow" class="alt">ซิงก์ตอนนี้</button></div><button id="soff" class="del">ยกเลิกการเชื่อมต่อในเครื่องนี้</button></div>
- <div class="card"><h2>สำรองข้อมูล</h2><p class="mute">ข้อมูลเก็บในมือถือเครื่องนี้เท่านั้น ถ้าลบแอป ล้างข้อมูลเบราว์เซอร์ หรือเปลี่ยนเครื่อง ข้อมูลจะหาย ควรสำรองเป็นไฟล์ทุกสัปดาห์ (ไฟล์สำรองไม่รวมรูปหลักฐาน)</p>
+ <div class="card"><h2>สำรองข้อมูล</h2><p class="mute">ถ้าเชื่อมซิงก์แล้ว ข้อมูลจะอยู่ใน Google Sheets ด้วย ถ้ายังไม่เชื่อม ข้อมูลเก็บในเครื่องนี้เท่านั้น ถ้าลบแอป ล้างข้อมูลเบราว์เซอร์ หรือเปลี่ยนเครื่อง ข้อมูลจะหาย ควรสำรองเป็นไฟล์ทุกสัปดาห์ (ไฟล์สำรองไม่รวมรูปหลักฐาน)</p>
  <div class="btns"><button id="bkdl">ดาวน์โหลดไฟล์สำรอง</button><button id="csvdl" class="alt">ส่งออก CSV (เปิดใน Sheets/Excel)</button></div>
  <label for="bkup">กู้คืนจากไฟล์สำรอง (.json)</label><input type="file" id="bkup" accept="application/json,.json"><p class="mute" id="bkmsg"></p><p class="mute" id="usage"></p></div>
  <div class="card"><h2>การอ่านรูป</h2><p class="mute" id="keystat"></p>
@@ -131,20 +133,20 @@ ul.list{list-style:none;margin:10px 0 0;padding:0}ul.list li{display:flex;justif
 <script>
 (function(){
 var $=function(id){return document.getElementById(id)};
-var TT={air_out:'สนามบิน → เมือง',air_in:'เมือง → สนามบิน',city:'งานในเมือง',hail:'โบกข้างทาง'};
+var TT={air_out:'สนามบิน → เมือง',air_in:'เมือง → สนามบิน',city:'งานในเมือง',hail:'โบกข้างทาง',line:'ลูกค้า LINE OA',grabday:'รายได้ทั้งวันจาก Grab'};var GF={air_out:1,air_in:1,city:1};
 var CHK=['ผูกรถป้ายเหลืองในแอป Grab Driver และเช็กว่าเปิดรับงานหมวดไหนได้','เติมกระเป๋าเครดิต 1,500–2,000 บาท','โหลดแอปชาร์จ (EV Station PluZ, SHARGE, ReverSharger) และผูกบัตร','ได้รับสำเนากรมธรรม์และทราบค่าเสียหายส่วนแรก','ทราบค่าปรับกรณีเลิกเช่าก่อนครบ 1 ปี และเงื่อนไขคืนมัดจำ','ทราบว่ารถเข้าอู่แล้วยังคิดค่าเช่าหรือไม่','เตรียมชุดตามระเบียบ สายชาร์จมือถือ ผ้าเช็ดเบาะ','จดเลขไมล์และระดับแบตตอนรับรถ ถ่ายรูปรอบคัน'];
-var KOPT=[['trip:air_out','งาน: สนามบิน → เมือง'],['trip:air_in','งาน: เมือง → สนามบิน'],['trip:city','งาน: ในเมือง'],['trip:hail','งาน: โบกข้างทาง'],['charge','ชาร์จไฟ'],['expense','ค่าใช้จ่ายอื่น'],['summary','ยอดสรุป (ไม่บันทึก)']];
+var KOPT=[['trip:grabday','รายได้ทั้งวันจาก Grab (ยอดสรุป)'],['trip:air_out','งาน: สนามบิน → เมือง'],['trip:air_in','งาน: เมือง → สนามบิน'],['trip:city','งาน: ในเมือง'],['trip:hail','งาน: โบกข้างทาง'],['trip:line','งาน: ลูกค้า LINE OA'],['charge','ชาร์จไฟ'],['expense','ค่าใช้จ่ายอื่น'],['summary','ยอดสรุป (ไม่บันทึก)']];
 function pad(n){return String(n).padStart(2,'0')}
 function today(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 function now(){var d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())}
 function fmt(n){return Math.round(n).toLocaleString('th-TH')}
 function num(v){var x=parseFloat(String(v==null?'':v).replace(/,/g,''));return isFinite(x)?x:0}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-var day=(function(){try{var v=sessionStorage.getItem('grabbook.day');return/^\d{4}-\d{2}-\d{2}$/.test(v||'')?v:today()}catch(e){return today()}})(),D={s:{rent:900,fee:0,kp:7.3,kmk:5,target:2500,chk:{}},entries:[],days:{},month:day.slice(0,7)},found=[],busy=0;
+var day=(function(){try{var v=sessionStorage.getItem('grabbook.day');return/^\d{4}-\d{2}-\d{2}$/.test(v||'')?v:today()}catch(e){return today()}})(),D={s:{rent:900,fee:0,kp:7.3,kmk:5,target:3000,term:12,chk:{}},entries:[],days:{},month:day.slice(0,7)},found=[],busy=0;
 // ---- เก็บข้อมูลในเครื่อง (ไม่ต้องล็อกอิน): ข้อมูลใน localStorage, รูปหลักฐานใน IndexedDB
 var LS='grabbook.v1';
 function load_(){var v=null;try{v=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){v=null}v=v||{};v.entries=v.entries||[];v.days=v.days||{};
- v.s=Object.assign({rent:900,start:'',dep:5000,fee:0,kp:7.3,kmk:5,target:2500,model:'gemini-2.5-flash',chk:{}},v.s||{});return v}
+ v.s=Object.assign({rent:900,start:'',dep:5000,fee:0,kp:7.3,kmk:5,target:3000,term:12,model:'gemini-2.5-flash',chk:{}},v.s||{});return v}
 var DB=load_();
 function persist_(){try{localStorage.setItem(LS,JSON.stringify(DB))}catch(e){DB=load_();throw new Error('พื้นที่เก็บข้อมูลในเครื่องเต็ม ลองลบรูปหลักฐานเก่าหรือสำรองข้อมูลแล้วล้าง')}}
 function uid_(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
@@ -167,9 +169,9 @@ var API={
   var p=e?String(e.ph||'').split(',').filter(String):[];p=p.filter(function(x){return!photoUsed_(x)});p.forEach(function(x){if(DB.q)delete DB.q.phUp[x];mark('phDel',x)});persist_();return Promise.all(p.map(idbDel)).then(function(){return API.getData(m)})},
  saveDay:function(d,o,m){var old=DB.days[d]||{},ph=String(old.ph||'').split(',').concat(String(o.addPh||'').split(',')).filter(String).join(',');
   DB.days[d]={o1:o.o1===''?'':String(num(o.o1)),o2:o.o2===''?'':String(num(o.o2)),off:!!o.off,note:String(o.note||''),rent:o.rent===''||o.rent==null||isNaN(Number(o.rent))?'':String(Number(o.rent)),ph:ph};mark('days',d);persist_();return API.getData(m)},
- saveSettings:function(o,m){var s=DB.s;['rent','dep','fee','kp','kmk','target'].forEach(function(k){if(o[k]!==undefined)s[k]=num(o[k])});if(o.start!==undefined)s.start=String(o.start);if(o.model)s.model=String(o.model).trim();if(o.chk)s.chk=o.chk;
-  if(o.en){s.en=Object.assign({},s.en||{});Object.keys(o.en).forEach(function(d){var v=o.en[d];if(!v||!(num(v.r)>0))delete s.en[d];else s.en[d]={r:num(v.r),c:num(v.c)||'',km:num(v.km)||''}});var ek=Object.keys(s.en).sort(),lt=ek.length?s.en[ek[ek.length-1]]:null;if(lt)s.kmk=Math.round(10000/lt.r)/100;mark('s')}
-  if(['rent','dep','fee','kp','kmk','target','start','chk'].some(function(k){return o[k]!==undefined})||o.model)mark('s');
+ saveSettings:function(o,m){var s=DB.s;['rent','dep','fee','kp','kmk','target','term'].forEach(function(k){if(o[k]!==undefined)s[k]=num(o[k])});if(o.start!==undefined)s.start=String(o.start);if(o.model)s.model=String(o.model).trim();if(o.chk)s.chk=o.chk;
+  if(o.en){s.en=Object.assign({},s.en||{});Object.keys(o.en).forEach(function(d){var v=o.en[d];if(!v||!(num(v.r)>0))delete s.en[d];else s.en[d]={r:num(v.r),c:num(v.c)||'',km:num(v.km)||''}});var ek=Object.keys(s.en).sort(),lt=ek.length?s.en[ek[ek.length-1]]:null;if(lt)s.kmk=Math.round(10000/(num(lt.c)||lt.r))/100;mark('s')}
+  if(['rent','dep','fee','kp','kmk','target','term','start','chk'].some(function(k){return o[k]!==undefined})||o.model)mark('s');
   if(o.key)DB.key=String(o.key).trim();if(o.clearKey)delete DB.key;persist_();return API.getData(m)},
  uploadPhotos:function(imgs){return Promise.all((imgs||[]).map(function(img){var id='ph'+uid_();return idbPut(id,img.data).then(function(){mark('phUp',id);persist_();return id})}))},
  deletePhoto:function(id,m){DB.entries.forEach(function(e){var v=String(e.ph||'').split(',').filter(function(x){return x&&x!==id}).join(',');if(v!==String(e.ph||'')){e.ph=v;mark('entries',e.id)}});
@@ -225,11 +227,12 @@ function ocr_(img,i,n){$('sync').textContent='กำลังอ่านรู�
  return tess_().then(function(w){return w.recognize('data:'+(img.mime||'image/jpeg')+';base64,'+img.data)}).then(function(r){return r.data.text||''})}
 var PROMPT='You read photos and screenshots taken by a Bangkok taxi driver who works with the Grab Driver app (GrabTaxi), plus EV charging receipts (EV Station PluZ, SHARGE, ReverSharger, EA Anywhere, PEA Volta, BYD and similar) and other receipts (tolls, food, car wash). Extract every individual record visible across all the images.\n'+
  'Reply with only a JSON object: {"items":[...],"warnings":[...]}\n'+
- 'Each item: {"img":1-based index of the image it came from,"kind":"trip"|"charge"|"expense"|"summary"|"odometer"|"rent"|"energy","date":"YYYY-MM-DD" or null,"time":"HH:MM" or null,"amount":number,"cum":number or null,"km":number or null,"trip_type":"air_out"|"air_in"|"city"|"hail" or null,"kwh":number or null,"name":string or null,"pickup":string or null,"dropoff":string or null}\n'+
+ 'Each item: {"img":1-based index of the image it came from,"kind":"trip"|"charge"|"expense"|"summary"|"odometer"|"rent"|"energy","date":"YYYY-MM-DD" or null,"time":"HH:MM" or null,"amount":number,"cum":number or null,"km":number or null,"trip_type":"air_out"|"air_in"|"city"|"hail"|"grabday" or null,"kwh":number or null,"name":string or null,"pickup":string or null,"dropoff":string or null}\n'+
  '- odometer = a photo of the car dashboard or trip meter; amount = the total odometer reading in km (ODO), not the trip meter or speed.\n- rent = a car rental charge or rent deduction; amount = THB.\n- energy = the BYD app energy report (รายงานอัตราสิ้นเปลืองพลังงานไฟฟ้า): amount = the latest average in kWh/100km (the big number under ล่าสุด … กม.), cum = the cumulative average kWh/100km (โดยเฉลี่ยสะสม), km = total distance driven in km (ระยะทางที่วิ่งรวม), date = the update date (อัปเดต, written day/month/year). Ignore the chart values.\n'+
  'Rules:\n- trip = one completed job. amount = what the driver earned for it in THB (fare + booking fee + tip; if a net-to-driver figure is shown, use that). trip_type: "air_out" if pickup is Suvarnabhumi airport (สุวรรณภูมิ / BKK), "air_in" if the dropoff is that airport, otherwise "city".\n'+
  '- charge = one EV charging session: amount = THB paid, kwh = energy delivered.\n- expense = any other cost; name = a short Thai label such as ทางด่วน or ค่าอาหาร.\n'+
- '- summary = a daily or weekly total that is not a single job; amount = the total, name = what it totals. Never split a summary into invented trips.\n'+
+ '- Grab daily earnings summary (one day\'s total earnings after Grab\'s commission, often with a job count): return ONE item kind "trip", trip_type "grabday", amount = that day\'s net earnings, date = that day. Do not also list its individual jobs.\n'+
+ '- summary = a weekly or other total that is not a single job or a single day\'s Grab earnings; amount = the total, name = what it totals. Never split a summary into invented trips.\n'+
  '- Thai Buddhist years: subtract 543 (2569 = 2026). Thai short years like 69 mean 2569. If no date is visible use null.\n'+
  '- Never guess digits. Skip cancelled or zero jobs. Put anything unreadable or doubtful in warnings, written in Thai.\nToday is ';
 var HINTS={trip:'The driver says these images show Grab jobs or earnings.',charge:'The driver says these images are EV charging receipts.',expense:'The driver says these images are receipts for other costs (tolls, food, car wash, parking).',
@@ -365,6 +368,13 @@ function parseText(txt, today, hint) {
     if (total) items.push({ kind: 'summary', date: date, amount: total, name: 'ยอดรวมในรูป' });
     return { items: items, warnings: warnings };
   }
+  // หน้าสรุปรายได้รายวันของ Grab -> รายได้ทั้งวัน
+  if (/สรุปรายได้|รายได้วันนี้|รายได้ของวันนี้|รายได้รวม|รายได้ทั้งหมด|earnings summary|today'?s earnings|daily earnings/i.test(T) || (/รายได้สุทธิ|net earnings/i.test(T) && /\d+\s*(งาน|ทริป|trips?|jobs?)/i.test(T))) {
+    if (!/จุดรับ|จุดส่ง|pick-?up|drop-?off|ต้นทาง|ปลายทาง/i.test(T) && !/สัปดาห์|week/i.test(T)) {
+      var dayTot = total || amountNear_(L, /รายได้สุทธิ|รายได้|earnings|ยอด/i);
+      if (dayTot) { items.push({ kind: 'trip', date: date, amount: dayTot, trip_type: 'grabday', name: 'รายได้ทั้งวันจาก Grab' }); return { items: items, warnings: warnings }; }
+    }
+  }
   // หน้ารายละเอียดงานเดียว
   if (/grab|ค่าโดยสาร|fare|ทริป|trip|รายได้|ค่าเรียก|booking/i.test(T)) {
     var one = amountNear_(L, /รายได้ของคุณ|คุณได้รับ|you earned|รายได้สุทธิ|net earnings/i);
@@ -393,10 +403,10 @@ function rentFor(d,auto){return rentSet(d)?num(D.days[d].rent):(auto?num(S.rent)
 function ofDay(d){return D.entries.filter(function(e){return e.d===d})}
 function sum(a){return a.reduce(function(s,e){return s+e.a},0)}
 function dayCalc(d){var E=ofDay(d),tr=E.filter(function(e){return e.k==='trip'}),ch=E.filter(function(e){return e.k==='charge'}),ex=E.filter(function(e){return e.k==='expense'});
- var g=sum(tr),c=sum(ch),e=sum(ex),rent=rentFor(d,rentOn(d)),fee=g*num(S.fee)/100;return{g:g,c:c,e:e,rent:rent,fee:fee,n:tr.length,net:g-fee-c-e-rent,tr:tr,ch:ch,ex:ex,has:E.length||!!D.days[d]}}
+ var g=sum(tr),c=sum(ch),e=sum(ex),rent=rentFor(d,rentOn(d)),fee=sum(tr.filter(function(e){return GF[e.ty]}))*num(S.fee)/100;return{g:g,c:c,e:e,rent:rent,fee:fee,n:tr.filter(function(e){return e.ty!=='grabday'}).length,day1:tr.some(function(e){return e.ty==='grabday'}),net:g-fee-c-e-rent,tr:tr,ch:ch,ex:ex,has:E.length||!!D.days[d]}}
 function hint(){var t=new Date(),h=t.getHours()+t.getMinutes()/60;
  if(h<5)return'นอกช่วงงานหลัก ถ้าชาร์จตอนนี้ได้ราคา Off Peak';if(h<6.5)return'เตรียมออกรถ ตรวจแบตให้เกิน 80%';if(h<11.5)return'คลื่นเช้า: เน้นงานสนามบิน → เมือง';
- if(h<13)return'ช่วงพัก: กินข้าว + ชาร์จ DC ให้ถึง 80%';if(h<19.5)return'คลื่นบ่าย–เย็น: วนงานสนามบินเป็นหลัก';if(h<20.5)return'งานสุดท้าย: เลือกปลายทางฝั่งตะวันออก';return'ปิดวัน: เติมกระเป๋าเครดิต Grab และดูยอดวันนี้'}
+ if(h<13)return'ช่วงพัก: กินข้าว + ชาร์จ DC ให้ถึง 80%';if(h<19.5)return'คลื่นบ่าย–เย็น: วนงานสนามบินเป็นหลัก';if(h<20.5)return'งานสุดท้าย: เลือกปลายทางฝั่งตะวันออก';return'ปิดวัน: บันทึกยอดรายได้ทั้งวันจาก Grab และเติมกระเป๋าเครดิต'}
 function phLinks(ph){return String(ph||'').split(',').filter(String).map(function(id){return'<button class="viewph" data-ph="'+esc(id)+'">ดูรูป</button><button class="delph" data-ph="'+esc(id)+'">ลบรูป</button>'}).join('')}
 function list(el,arr,lab){el.innerHTML=arr.map(function(t){return'<li><span class="ph">'+esc(lab(t))+phLinks(t.ph)+'</span><span class="num">'+fmt(t.a)+' <button class="del" data-id="'+esc(t.id)+'">ลบ</button></span></li>'}).join('')}
 function thd(d){return new Date(d+'T12:00:00').toLocaleDateString('th-TH',{day:'numeric',month:'short'})}
@@ -404,17 +414,19 @@ function lab0(){return day===today()?'วันนี้':'วันที่ '+
 function carry(d){var ks=Object.keys(D.days).filter(function(k){return k<d}).sort();for(var i=ks.length-1;i>=0;i--){var r=D.days[ks[i]],v=r.o2!==''&&r.o2!=null?r.o2:(r.o1!==''&&r.o1!=null?r.o1:'');if(v!=='')return{d:ks[i],v:num(v)}}return D.prev&&D.prev.d<d?D.prev:null}
 function enFor(d){var e=S.en||{},ks=Object.keys(e).filter(function(k){return k<=d}).sort();if(!ks.length)return null;var v=e[ks[ks.length-1]];return{d:ks[ks.length-1],r:num(v.r),c:num(v.c),km:num(v.km)}}
 function renderToday(){var x=dayCalc(day),r=D.days[day]||{o1:'',o2:'',off:false,note:''};
- $('net').textContent=fmt(x.net);$('net').className='big'+(x.net>=0?' pos':'');$('mg').textContent=fmt(x.g);$('mt').textContent=x.n;$('mc').textContent=fmt(x.c);$('mr').textContent=fmt(x.rent);
- var tg=num(S.target)||1;$('pbar').style.width=Math.min(100,x.g/tg*100)+'%';$('ptext').textContent=x.g>=tg?'ถึงเป้ารายได้ '+fmt(tg)+' บาทแล้ว':'อีก '+fmt(tg-x.g)+' บาทถึงเป้า '+fmt(tg)+' บาท';
+ $('net').textContent=fmt(x.net);$('net').className='big'+(x.net>=0?' pos':'');$('mg').textContent=fmt(x.g);$('mt').textContent=x.n||(x.day1?'ยอดรวมวัน':0);$('mc').textContent=fmt(x.c);$('mr').textContent=fmt(x.rent);
+ var tg=num(S.target)||1;$('pbar').style.width=Math.min(100,x.g/tg*100)+'%';$('ptext').textContent=(x.g>=tg?'ถึงเป้ารายได้ '+fmt(tg)+' บาทแล้ว':'อีก '+fmt(tg-x.g)+' บาทถึงเป้ารายได้ '+fmt(tg)+' บาท')+(x.fee?' · หักค่าธรรมเนียม Grab '+fmt(x.fee)+' บาท':'');
  $('hint').textContent=day===today()?'ตอนนี้: '+hint():'กำลังบันทึกของวันที่ '+new Date(day+'T12:00:00').toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  list($('trips'),x.tr,function(t){return(t.t||'')+'  '+(TT[t.ty]||t.ty)+(t.src==='รูป'?' (จากรูป)':'')});list($('charges'),x.ch,function(t){return(t.t||'')+'  '+(t.kwh||0)+' kWh'});list($('exps'),x.ex,function(t){return t.n});
- $('drent').value=rentSet(day)?D.days[day].rent:'';$('drent').placeholder=fmt(rentOn(day)?num(S.rent):0);$('rentnote').textContent=rentSet(day)?'วันนี้ใช้ค่าเช่าที่แก้ไว้ '+fmt(x.rent)+' บาท (ค่าตั้งต้น '+fmt(S.rent)+' บาท)':'วันนี้ใช้ค่าตั้งต้น '+fmt(x.rent)+' บาท แก้ตัวเลขแล้วกดบันทึก ถ้าวันนี้ได้ส่วนลดหรือไม่ถูกคิดค่าเช่า ให้ใส่ 0';
+ $('drent').value=rentSet(day)?D.days[day].rent:'';$('drent').placeholder=fmt(rentOn(day)?num(S.rent):0);$('feeinfo').textContent=num(S.fee)>0?'ตั้งค่าไว้ให้หักค่าธรรมเนียม Grab '+num(S.fee)+'% จากงาน Grab (ถ้ากรอกยอดหลังหักแล้ว ให้ตั้งเป็น 0 ในแท็บตั้งค่า)':'กรอกยอดที่ Grab สรุปให้ (หักค่าธรรมเนียมแล้ว) แอปจะหักแค่ค่าเช่าและค่าชาร์จ · ถ้าแคปหน้าสรุปรายได้รายวันของ Grab ช่องรูปจะอ่านยอดให้';
+ $('offnote').textContent=(r.off?'บันทึกแล้วว่าหยุดขับ'+lab0()+' ':'ติ๊กเมื่อหยุดขับทั้งวัน (บันทึกทันที) ')+(rentOn(day)||rentSet(day)?'· ค่าเช่า '+fmt(x.rent)+' บาทยังถูกหัก':'');
+ $('rentnote').textContent=!rentSet(day)&&!rentOn(day)&&S.start?'ยังไม่ถึงวันรับรถ (เริ่มคิดค่าเช่า '+thd(S.start)+') จึงไม่คิดค่าเช่า':rentSet(day)?'วันนี้ใช้ค่าเช่าที่แก้ไว้ '+fmt(x.rent)+' บาท (ค่าตั้งต้น '+fmt(S.rent)+' บาท)':'วันนี้ใช้ค่าตั้งต้น '+fmt(x.rent)+' บาท แก้ตัวเลขแล้วกดบันทึก ถ้าวันนี้ได้ส่วนลดหรือไม่ถูกคิดค่าเช่า ให้ใส่ 0';
  $('dayph').innerHTML=r.ph?'รูปหลักฐานของวันนี้:'+phLinks(r.ph):'';
  var cr=r.o1?null:carry(day),o1=r.o1||(cr?String(cr.v):'');$('o1').value=o1;$('o2').value=r.o2||'';$('off').checked=!!r.off;$('note').value=r.note||'';
  $('o1note').textContent=cr?'ไมล์เริ่ม '+fmt(cr.v)+' ยกมาจากไมล์จบวันที่ '+thd(cr.d)+' อัตโนมัติ (กดบันทึกเพื่อเก็บ หรือแก้ได้)':'';$('o1note').hidden=!cr;
  var en=enFor(day);$('en_r').value=en?en.r:'';$('en_c').value=en&&en.c?en.c:'';
- $('entext').textContent=en?(en.d===day?'บันทึกการใช้ไฟของ'+lab0()+'แล้ว':'ยกมาจากรายงานวันที่ '+thd(en.d)+' อัตโนมัติ')+(en.km?' · ระยะทางรวมตามรายงาน '+fmt(en.km)+' กม.':'')+' · วิ่งได้ประมาณ '+(100/en.r).toFixed(2)+' กม./kWh':'ยังไม่มีข้อมูลอัตราใช้ไฟ ใส่ตัวเลขเอง หรือแคปรายงานจากแอป BYD';
- var km=num(r.o2)-num(o1),ek=en?km*en.r/100:0;$('kmtext').textContent=km>0?'วิ่ง '+fmt(km)+' กม.'+(en?' · ใช้ไฟประมาณ '+ek.toFixed(1)+' kWh (≈ '+fmt(ek*num(S.kp))+' บาท ที่ '+S.kp+' บาท/หน่วย)':'')+(x.c?' · ค่าชาร์จจริง '+(x.c/km).toFixed(2)+' บาท/กม.':'')+' · รายได้ '+(x.g/km).toFixed(1)+' บาท/กม.':'';
+ $('entext').textContent=en?(en.d===day?'บันทึกการใช้ไฟของ'+lab0()+'แล้ว':'ยกมาจากรายงานวันที่ '+thd(en.d)+' อัตโนมัติ')+(en.km?' · ระยะทางรวมตามรายงาน '+fmt(en.km)+' กม.':'')+' · วิ่งได้ประมาณ '+(100/(en.c||en.r)).toFixed(2)+' กม./kWh'+(en.c?' (คิดจากค่าเฉลี่ยสะสม)':''):'ยังไม่มีข้อมูลอัตราใช้ไฟ ใส่ตัวเลขเอง หรือแคปรายงานจากแอป BYD';
+ var km=num(r.o2)-num(o1),ek=en?km*(en.c||en.r)/100:0;$('kmtext').textContent=km>0?'วิ่ง '+fmt(km)+' กม.'+(en?' · ใช้ไฟประมาณ '+ek.toFixed(1)+' kWh (≈ '+fmt(ek*num(S.kp))+' บาท ที่ '+S.kp+' บาท/หน่วย)':'')+(x.c?' · ค่าชาร์จจริง '+(x.c/km).toFixed(2)+' บาท/กม.':'')+' · รายได้ '+(x.g/km).toFixed(1)+' บาท/กม.':'';
  $('dayname').textContent=new Date(day+'T12:00:00').toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long'});
  var lab=day===today()?'วันนี้':'วันที่ '+new Date(day+'T12:00:00').toLocaleDateString('th-TH',{day:'numeric',month:'short'});[].forEach.call(document.querySelectorAll('.dl'),function(e){e.textContent=lab});
  $('dtoday').hidden=day===today();var sd=S.start,fd=function(d){return new Date(d+'T12:00:00').toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'})},n=$('dnote');
@@ -425,21 +437,22 @@ function renderMonth(){var y=+day.slice(0,4),mo=+day.slice(5,7),last=new Date(y,
  var ds=D.entries.map(function(e){return e.d}).concat(Object.keys(D.days)).sort(),first=ds[0];
  var G=0,C=0,E=0,F=0,R=0,RD=0,run=0,off=0,arr=[],mx=1;
  for(var i=1;i<=end;i++){var d=ym+'-'+pad(i),x=dayCalc(d),counted=rentSet(d)||(S.start?d>=S.start:(first&&d>=first));var rent=rentFor(d,counted),net=x.g-x.fee-x.c-x.e-rent;
-  G+=x.g;C+=x.c;E+=x.e;F+=x.fee;R+=rent;if(rent>0)RD++;if(x.n)run++;else if(counted)off++;if(counted||x.has){arr.push([i,net]);mx=Math.max(mx,Math.abs(net))}}
+  G+=x.g;C+=x.c;E+=x.e;F+=x.fee;R+=rent;if(rent>0)RD++;if(x.tr.length)run++;else if(counted)off++;if(counted||x.has){arr.push([i,net]);mx=Math.max(mx,Math.abs(net))}}
  var net=G-F-C-E-R;$('mnet').textContent=fmt(net);$('mnet').className='big'+(net>=0?' pos':'');
  $('mlabel').textContent='กำไรสุทธิ '+new Date(y,mo-1,1).toLocaleDateString('th-TH',{month:'long',year:'numeric'})+(end?' ถึงวันที่ '+end:'');
  $('k1').textContent=fmt(G);$('k2l').textContent='ค่าเช่า '+RD+' วัน';$('k2').textContent=fmt(R);$('k3').textContent=fmt(C);$('k4').textContent=run+' / '+off;
- $('k5').textContent=run?fmt(G/run):'–';$('k6').textContent=run?fmt(net/run):'–';
- var left=last-end,avg=run?(G-F-C-E)/run:0,proj=net+left*(26/30)*avg-left*num(S.rent);
- $('mproj').textContent=run>=3?'ถ้าวิ่งแบบนี้ต่อจนสิ้นเดือน (หยุดสัปดาห์ละวัน) คาดว่าเหลือประมาณ '+fmt(proj)+' บาท':'บันทึกให้ครบ 3 วันที่วิ่ง เพื่อดูการคาดการณ์สิ้นเดือน';
+ $('k5').textContent=run?fmt(G/run):'–';$('k7').textContent=fmt(E+F);$('k6').textContent=run?fmt(net/run):'–';
+ var left=last-end,avg=run?(G-F-C-E)/run:0,proj=net+left*(avg-num(S.rent));
+ $('mproj').textContent=run>=3?'ถ้าขับแบบนี้ทุกวันจนสิ้นเดือน คาดว่าเหลือประมาณ '+fmt(proj)+' บาท':'บันทึกให้ครบ 3 วันที่วิ่ง เพื่อดูการคาดการณ์สิ้นเดือน';
  $('days').innerHTML=arr.length?arr.map(function(a){return'<div class="r"><span>'+a[0]+'</span><div><div class="t'+(a[1]<0?' neg':'')+'" style="width:'+Math.max(2,Math.abs(a[1])/mx*100)+'%"></div></div><span class="num">'+fmt(a[1])+'</span></div>'}).join(''):'<p class="mute">ยังไม่มีข้อมูลเดือนนี้</p>'}
 function renderCalc(){var g=num($('c_g').value),km=num($('c_km').value),d=num($('c_d').value)||1,md=num($('c_md').value),fee=num($('c_fee').value),p=num($('c_p').value);
  var ch=km/(num(S.kmk)||5)*num(S.kp),G=g*d,FE=G*fee/100,C=ch*d,R=num(S.rent)*md,P=p*d,net=G-FE-C-R-P;
- $('cres').textContent=fmt(net)+' บาท/เดือน';$('cdet').textContent='รายได้ '+fmt(G)+' − ค่าเช่า '+fmt(R)+' ('+md+' วัน) − ค่าชาร์จ '+fmt(C)+' − Grab '+fmt(FE)+' − ส่วนตัว '+fmt(P)+' | จุดคุ้มทุน '+fmt(R/d+ch)+' บาท/วันที่วิ่ง';
+ $('cres').textContent=fmt(net)+' บาท/เดือน';$('cdet').textContent='รายได้ '+fmt(G)+' − ค่าเช่า '+fmt(R)+' ('+md+' วัน) − ค่าชาร์จ '+fmt(C)+' − Grab '+fmt(FE)+' − ส่วนตัว '+fmt(P)+' | จุดคุ้มทุน '+fmt((R/d+ch)/(1-fee/100||1))+' บาท/วันที่วิ่ง';
  var fk=num($('f_km').value),f=num($('f_s').value),prev=1;[[10,6.5],[20,7],[40,8],[60,8.5],[80,9],[1e9,10.5]].forEach(function(r){if(fk>prev){f+=(Math.min(fk,r[0])-prev)*r[1];prev=Math.min(fk,r[0])}});
- f+=num($('f_j').value)*3+($('f_b').checked?20:0);$('fres').textContent='≈ '+fmt(f)+' บาท'}
-function renderPlan(){$('chk').innerHTML='<h2>เช็กลิสต์ก่อนออกวิ่งวันแรก</h2>'+CHK.map(function(c,i){return'<label><input type="checkbox" data-c="'+i+'"'+(S.chk&&S.chk[i]?' checked':'')+'> '+esc(c)+'</label>'}).join('')}
-function renderSetup(){$('s_rent').value=S.rent;$('s_start').value=S.start||'';$('s_dep').value=S.dep;$('s_fee').value=S.fee;$('s_kp').value=S.kp;$('s_tg').value=S.target;$('s_model').value=S.model||'';$('c_fee').value=S.fee;
+ f+=num($('f_j').value)*3+($('f_b').checked?20:0)+($('f_a').checked?50:0);$('fres').textContent='≈ '+fmt(f)+' บาท';$('fnet').textContent=num(S.fee)>0?'หลังหักค่าธรรมเนียม Grab '+num(S.fee)+'% เหลือประมาณ '+fmt(f*(1-num(S.fee)/100))+' บาท':'ค่ามิเตอร์ก่อน Grab หักค่าธรรมเนียม ใช้ประมาณราคาให้ลูกค้า'}
+function econ(){var km=num($('c_km').value)||270,f=num(S.fee)/100,ch=km/(num(S.kmk)||5)*num(S.kp),rent=num(S.rent),tg=num(S.target);return{km:km,ch:ch,be:(rent+ch)/(1-f),pt:tg*(1-f)-rent-ch}}
+function renderPlan(){var e=econ();$('rules').innerHTML='<li><b>ขับทุกวัน</b> วันไหนหยุด ให้ติ๊ก "หยุดขับวันนี้" ด้านบนของแท็บวันนี้ ค่าเช่า '+fmt(S.rent)+' บาทยังถูกหักแม้วันที่หยุด</li><li><b>เป้ารายได้</b> '+fmt(S.target)+' บาท/วัน (ยอดที่ Grab สรุปให้ หลังหักค่าธรรมเนียมแล้ว) ถ้าถึงเป้า หักค่าเช่าและค่าชาร์จแล้วจะเหลือกำไรประมาณ '+fmt(e.pt)+' บาท/วัน</li><li><b>จุดคุ้มทุน</b> ประมาณ '+fmt(e.be)+' บาท/วัน (ค่าเช่า '+fmt(S.rent)+' + ค่าชาร์จประมาณ '+fmt(e.ch)+' บาท ที่วิ่ง '+fmt(e.km)+' กม.)</li><li>ห้ามปฏิเสธผู้โดยสารที่โบกเรียก แต่งกายตามระเบียบรถสาธารณะ</li><li>เติมกระเป๋าเครดิต Grab ทุกเย็น ไม่ให้ยอดค้าง (เงินที่เติมไม่ใช่ค่าใช้จ่าย ไม่ต้องบันทึก)</li><li>ทุกวันอาทิตย์ดูแท็บ "เดือนนี้" ถ้าเฉลี่ยรายได้/วันต่ำกว่าเป้า '+fmt(S.target)+' บาท ให้ปรับเวลาหรือโซน</li>';$('chk').innerHTML='<h2>เช็กลิสต์ก่อนออกวิ่งวันแรก</h2>'+CHK.map(function(c,i){return'<label><input type="checkbox" data-c="'+i+'"'+(S.chk&&S.chk[i]?' checked':'')+'> '+esc(c)+'</label>'}).join('')}
+function renderSetup(){$('s_rent').value=S.rent;$('s_start').value=S.start||'';$('s_dep').value=S.dep;$('s_fee').value=S.fee;$('s_kp').value=S.kp;$('s_tg').value=S.target;$('s_term').value=S.term||12;var tm=num(S.term)||12;if(S.start){var ce=new Date(S.start+'T12:00:00');ce.setMonth(ce.getMonth()+tm);ce.setDate(ce.getDate()-1);var cs=ce.getFullYear()+'-'+pad(ce.getMonth()+1)+'-'+pad(ce.getDate()),dl=Math.round((ce-new Date(today()+'T12:00:00'))/864e5);var fy=function(d){return new Date(d+'T12:00:00').toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'})};$('ctext').textContent='สัญญาเช่า '+tm+' เดือน: '+fy(S.start)+' ถึง '+fy(cs)+(dl>=0?' · เหลืออีก '+fmt(dl)+' วัน':' · ครบสัญญาแล้ว')+' · มัดจำ '+fmt(S.dep)+' บาท (ตรวจเงื่อนไขคืนมัดจำในสัญญา)'}else $('ctext').textContent='ใส่วันรับรถเพื่อดูวันครบสัญญา';$('s_model').value=S.model||'';$('c_fee').value=S.fee;
  var t=D.hasKey?'ตอนนี้ใช้: Gemini (ใส่ key แล้ว)':'ตอนนี้ใช้: ตัวอ่านในเครื่อง (ฟรี)';$('keystat').textContent=t;$('omsg').textContent='ถ่ายรูปหรือแคปหน้าจอ แล้วระบบจะอ่านยอดเงินให้ ตรวจแก้ก่อนกดบันทึกทุกครั้ง · '+t}
 function all(){renderToday();renderMonth();renderCalc();renderPlan();renderSetup()}
 function add(list){return call('addEntries',list,D.month).then(setData).catch(function(e){alertMsg('บันทึกไม่สำเร็จ: '+(e.message||e))})}
@@ -458,9 +471,9 @@ function setDay(d){if(!okDate(d))d=today();day=d;$('day').value=d;try{sessionSto
 function shiftDay(n){var t=new Date(day+'T12:00:00');t.setDate(t.getDate()+n);setDay(t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate()))}
 $('day').addEventListener('change',function(){setDay($('day').value)});
 $('dprev').addEventListener('click',function(){shiftDay(-1)});$('dnext').addEventListener('click',function(){shiftDay(1)});$('dtoday').addEventListener('click',function(){setDay(today())});
-['c_g','c_km','c_d','c_md','c_fee','c_p','f_km','f_j','f_s','f_b'].forEach(function(id){$(id).addEventListener('input',renderCalc)});
+['c_g','c_km','c_d','c_md','c_fee','c_p','f_km','f_j','f_s','f_b','f_a'].forEach(function(id){$(id).addEventListener('input',renderCalc);$(id).addEventListener('change',renderCalc)});$('c_km').addEventListener('input',renderPlan);
 $('chk').addEventListener('change',function(e){var i=e.target.dataset.c;if(i==null)return;var c=Object.assign({},S.chk);c[i]=e.target.checked;call('saveSettings',{chk:c},D.month).then(setData)});
-$('saves').addEventListener('click',function(){call('saveSettings',{rent:$('s_rent').value,start:$('s_start').value,dep:$('s_dep').value,fee:$('s_fee').value,kp:$('s_kp').value||7.3,target:$('s_tg').value||2500},D.month).then(function(r){setData(r);$('smsg').textContent='บันทึกแล้ว'})});
+$('saves').addEventListener('click',function(){call('saveSettings',{rent:$('s_rent').value,start:$('s_start').value,dep:$('s_dep').value,fee:$('s_fee').value,kp:$('s_kp').value||7.3,target:$('s_tg').value||3000,term:$('s_term').value||12},D.month).then(function(r){setData(r);$('smsg').textContent='บันทึกแล้ว'})});
 $('savekey').addEventListener('click',function(){var k=$('s_key').value.trim();call('saveSettings',{key:k||undefined,model:$('s_model').value},D.month).then(function(r){$('s_key').value='';setData(r)})});
 $('clearkey').addEventListener('click',function(){call('saveSettings',{clearKey:true},D.month).then(setData)});
 // ---- รูปภาพ: ทุกกล่องบันทึก (ถ่ายรูป / เลือกรูป / ลบรูป / ตรวจกับรูป / เก็บหลักฐาน)
@@ -498,7 +511,8 @@ function review(k){var p=P[k],h='<div class="bigs">'+p.urls.map(function(u,i){re
  if(!p.found.length){pq(k,'.prev').innerHTML=h;return}
  if(k==='odo'||k==='rent'){h+=p.found.map(function(x,i){if(x.kind==='energy')return'<div class="rv1"><label>รายงานการใช้ไฟ BYD จากรูปที่ '+esc(x.img||1)+' (ตรวจตัวเลขกับรูปก่อนบันทึก)</label><div class="g2"><div><label>วันที่ของรายงาน</label><input type="date" class="env" data-f="d" data-i="'+i+'" value="'+esc(okDate(x.date)?x.date:day)+'"></div><div><label>อัตราใช้ไฟล่าสุด (kWh/100 กม.)</label><input class="env" data-f="r" data-i="'+i+'" inputmode="decimal" value="'+esc(num(x.amount)||'')+'"></div><div><label>เฉลี่ยสะสม (kWh/100 กม.)</label><input class="env" data-f="c" data-i="'+i+'" inputmode="decimal" value="'+esc(num(x.cum)||'')+'"></div><div><label>ระยะทางรวม = ไมล์จบ (กม.)</label><input class="env" data-f="km" data-i="'+i+'" inputmode="numeric" value="'+esc(num(x.km)||'')+'"></div></div><div class="btns"><button class="pen" data-i="'+i+'">บันทึกรายงาน BYD</button></div></div>';return'<div class="rv1"><label>'+(k==='odo'?'เลขไมล์':'ค่าเช่า (บาท)')+' ที่อ่านได้จากรูปที่ '+esc(x.img||1)+'</label><input class="rvv" data-i="'+i+'" inputmode="numeric" value="'+esc(num(x.amount))+'"><div class="btns">'
   +(k==='odo'?'<button class="pday" data-f="o1" data-i="'+i+'">ใส่เป็นไมล์เริ่ม</button><button class="pday alt" data-f="o2" data-i="'+i+'">ใส่เป็นไมล์จบ</button>':'<button class="pday" data-f="rent" data-i="'+i+'">ใช้เป็นค่าเช่าวันนี้</button>')+'</div></div>'}).join('')}
- else{h+=p.found.map(function(x,i){var d=okDate(x.date)?x.date:day,tm=/^\d{1,2}:\d{2}$/.test(x.time||'')?x.time:'',kv=kindOf(x,k);
+ else{var ks0=p.found.map(function(x){return kindOf(x,k)}),gi=ks0.every(function(v){return v==='summary'})&&k!=='charge'&&k!=='expense'?ks0.indexOf('summary'):-1;
+  h+=p.found.map(function(x,i){var d=okDate(x.date)?x.date:day,tm=/^\d{1,2}:\d{2}$/.test(x.time||'')?x.time:'',kv=i===gi&&num(x.amount)>0?'trip:grabday':kindOf(x,k);
   var a=num(x.amount),same=D.entries.filter(function(e){return e.d===d&&e.a===a});
   var dup=kv.indexOf('trip')===0?same.some(function(e){return e.k==='trip'&&(!tm||e.t===tm)}):kv==='charge'?same.some(function(e){return e.k==='charge'}):kv==='expense'?same.some(function(e){return e.k==='expense'}):false;
   var det=[x.pickup&&x.dropoff?x.pickup+' → '+x.dropoff:(x.pickup||''),x.kwh?x.kwh+' kWh':'',x.name||'',x.kind==='odometer'?'เลขไมล์ ใช้กล่องเลขไมล์':'',x.kind==='rent'?'ค่าเช่า ใช้กล่องค่าเช่า':'',x.kind==='energy'?'รายงานการใช้ไฟ ใช้กล่องเลขไมล์':''].filter(Boolean).join(' · ');
